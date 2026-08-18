@@ -1,6 +1,16 @@
 {
-  "name": "react-pro",
+  "name": "openspec-course-ru",
   "version": "1.0.0",
-  "main": "index.js",
-  "license": "MIT"
+  "private": true,
+  "description": "Учебный курс по OpenSpec на русском языке: от установки до командной работы",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node --run build && npx --yes serve@14 .",
+    "zip": "node --run build && zip -r openspec-course-ru.zip index.html lessons reference assets README.md MISSION.md RESOURCES.md NOTES.md learning-records .nojekyll"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "marked": "^18.0.10"
+  }
 }
