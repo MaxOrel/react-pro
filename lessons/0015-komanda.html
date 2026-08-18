@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Работа в команде — OpenSpec: практический курс</title>
+<meta name="description" content="OpenSpec не трогает git вообще. Поэтому он встраивается в ваш процесс, а не заменяет его.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0015-komanda">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 5. Реальная работа</p>
+  <h1>Работа в команде</h1>
+  <p class="lede">OpenSpec не трогает git вообще. Поэтому он встраивается в ваш процесс, а не заменяет его.</p>
+  <p class="meta-line">Урок 15 из 16 · 7 минут</p>
+  <h2>Одно правило: OpenSpec не трогает git</h2>
+<p>OpenSpec читает и пишет обычный Markdown в <code>openspec/</code>. Он никогда не коммитит, не ветвится, не пушит и не пуллит. Отсюда три следствия:</p>
+<ul>
+<li><strong><code>openspec/</code> коммитится как любой исходник.</strong> Спеки, активные change и архив — часть истории проекта.</li>
+<li><strong>Change — это папка, которую ты версионируешь как код.</strong> <code>openspec/changes/add-dark-mode/</code> — просто файлы в ветке.</li>
+<li><strong>Всё, что ниже, — соглашения, а не принуждение.</strong> OpenSpec не заставит вас работать именно так; просто так получается чисто.</li>
+</ul>
+<h2>Повседневный цикл команды</h2>
+<p>Рабочая схема — один change на одну ветку и один pull request:</p>
+<pre><code class="language-text">git switch -c add-dark-mode        обычная ветка, как всегда
+   │
+/opsx:propose add-dark-mode        черновик плана (proposal + спеки + tasks)
+   │
+РЕВЬЮ ПЛАНА                        читаешь до появления кода — урок 8
+   │
+/opsx:apply                        реализация: артефакты и код меняются вместе
+   │
+git commit &amp;&amp; открыть PR           в PR лежат и дельта спеки, и код
+   │
+коллега ревьюит, мержит
+   │
+/opsx:archive                      влить дельту в specs/, убрать change в архив
+</code></pre><p>План и код живут в одной ветке, поэтому коллеги ревьюят их вместе, а через полгода архивная спека объясняет, почему код выглядит именно так.</p>
+<h2>Ревью спеки внутри pull request</h2>
+<p>Здесь команда чувствует основную отдачу. Когда в PR лежит дельта спеки, ревьюер получает то, чего не даёт никакой diff: <strong>человеческую формулировку того, что этот change обязан делать</strong>, до чтения первой строки кода.</p>
+<p>Хороший порядок ревью:</p>
+<ol>
+<li><strong>Прочитать <code>proposal.md</code></strong> — та ли это задача и тот ли объём?</li>
+<li><strong>Прочитать дельту в <code>specs/</code></strong> — правильно ли определено «готово»? (Тот самый двухминутный проход из урока 8, только теперь внутри PR.)</li>
+<li><strong>И только затем читать diff кода</strong> — реализует ли он ровно эти требования?</li>
+</ol>
+<p>Ревьюер, не согласный с <strong>подходом</strong>, может сказать это против proposal — дёшево, вместо того чтобы перетирать спор на 300 строках кода. Вынеси дельту в начало описания PR или явно отправь ревьюеров в папку change, чтобы они начинали оттуда.</p>
+<h2>Когда архивировать</h2>
+<p>Архивация вливает дельты в общий <code>openspec/specs/</code> и переносит папку change в <code>openspec/changes/archive/ГГГГ-ММ-ДД-&lt;имя&gt;/</code>. Поскольку <code>specs/</code> — <strong>общий источник истины</strong>, момент важен. Две рабочие договорённости:</p>
+<ul>
+<li><strong>Архивировать после мержа PR (рекомендуется).</strong> Ветка несёт активный change; после мержа в основную ветку change архивируется там — обычно маленьким отдельным коммитом или плановой уборкой. Так общий <code>specs/</code> двигается вперёд только реально выкаченной работой.</li>
+<li><strong>Архивировать внутри PR.</strong> Проще для маленьких команд: тот же PR, что добавляет код, синхронизирует и архивирует. Плата — diff спек и diff кода едут вместе, PR становится шумнее.</li>
+</ul>
+<p>Выберите одно и придерживайтесь. В любом случае <code>/opsx:archive</code> проверит закрытие задач и предложит сначала влить дельты, так что незавершённая работа не уедет в общие спеки случайно.</p>
+<h2>Двое, параллельные change</h2>
+<p>Change — это отдельные папки, поэтому они не сталкиваются:</p>
+<ul>
+<li><strong>Разные change у разных людей — без проблем.</strong> <code>add-dark-mode</code> и <code>rate-limit-login</code> — разные папки в разных ветках, они не пересекаются, пока оба не заархивируются.</li>
+<li><strong>Один change — один владелец.</strong> Двое, правящие одну папку change, конфликтуют ровно так же, как двое, правящие один файл. Держите change за одним автором или делите на два (ещё одна причина соизмерять размер change).</li>
+<li><strong>Единственное место, где возникают конфликты, — <code>specs/</code>.</strong> Если два change правят <strong>одно и то же</strong> требование, архивация второго даст конфликт в <code>openspec/specs/…/spec.md</code>. Разрешается как обычный merge-конфликт: оставляешь требование, отражающее реальность. Такое случается редко и, по сути, полезно: git сообщает, что два change по-разному представляли себе поведение системы.</li>
+</ul>
+<p>Когда готовых change накопилось несколько, расширенная команда <code>/opsx:bulk-archive</code> архивирует их пачкой: находит пересечения по спекам, разрешает их, заглядывая в реальный код, и вливает в хронологическом порядке.</p>
+<h2>Полезная привычка: валидация в CI</h2>
+<p>Поскольку всё лежит в файлах, проверки встают в конвейер естественно:</p>
+<pre><code class="language-bash">openspec validate --all --strict   # структура спек и change
+openspec validate --archived       # в архиве не должно быть незакрытых задач
+</code></pre><p>Первую строку удобно повесить на pull request, вторую — на pre-commit хук или ночную проверку.</p>
+<h2>Когда планирование перерастает один репозиторий</h2>
+<p>Всё описанное предполагает, что план живёт в папке <code>openspec/</code> того же кодового репозитория — и это правильное значение по умолчанию. Когда планирование реально охватывает несколько репозиториев или команд (одна фича на три сервиса; требования, которыми владеет платформенная команда, а потребляют продуктовые), для этого есть beta-возможность <strong>stores</strong>.</p>
+<p>Идея: планирование получает <strong>собственный репозиторий</strong> с той же структурой <code>openspec/</code>, которую ты уже знаешь, и делится через обычный <code>git push</code>. Кодовые репозитории объявляют ссылку на него в своём <code>openspec/config.yaml</code>:</p>
+<pre><code class="language-yaml">schema: spec-driven
+references:
+  - team-context
+</code></pre><p>Ссылки <strong>только на чтение</strong>: работа остаётся в корне своего репозитория, а запись в чужой store — всегда явное действие с флагом <code>--store</code>. Регистрируется store один раз на машине: <code>openspec store setup</code>, <code>openspec store register</code>, посмотреть — <code>openspec store list</code>, проверить здоровье — <code>openspec store doctor</code> и <code>openspec doctor</code>.</p>
+<p>Это beta: имена команд, флаги и форматы файлов могут поменяться между релизами. Пока работа умещается в один репозиторий — не усложняй. Понадобится — начинай с <a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/stores-beta/user-guide.md">Stores User Guide</a>.</p>
+<div class="quiz" data-answer="0">
+<p class="quiz-question">В каком порядке коллеге ревьюить pull request с change?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">proposal, затем дельта спеки, затем diff кода</button></li>
+<li><button type="button" class="quiz-option" data-index="1">diff кода, затем дельта спеки, затем proposal при необходимости</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Дельта спеки и diff кода вместе, proposal только при разногласиях</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Смысл в том, чтобы спор о подходе случился на уровне абзаца текста, а не на трёхстах строках кода. Поэтому сначала намерение, потом определение «готово», потом реализация.</p>
+</div><div class="quiz" data-answer="1">
+<p class="quiz-question">Два change правят одно и то же требование. Что произойдёт?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Второй change не пройдёт валидацию и не даст себя реализовать</button></li>
+<li><button type="button" class="quiz-option" data-index="1">При архивации второго возникнет обычный merge-конфликт в спеке</button></li>
+<li><button type="button" class="quiz-option" data-index="2">OpenSpec автоматически объединит оба требования в одно общее</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Это редкий случай, и он полезен: git сообщает, что два change по-разному представляли поведение системы. Разрешается как любой конфликт — оставляют требование, отражающее реальность.</p>
+</div><h2>Практика</h2>
+<p>Проведи один change по командному циклу целиком: ветка → propose → ревью плана → apply → PR. В описание PR вынеси дельту спеки первым блоком и попроси коллегу отревьюить именно в порядке «proposal → спека → код». Спроси потом, изменило ли это его ощущение от ревью.</p>
+<p>Договоритесь на команду об одном: архивируете после мержа или внутри PR. Запишите договорённость в <code>openspec/config.yaml</code> в <code>context</code> — тогда её будет знать и ассистент.</p>
+<h2>Что дальше</h2>
+<p>Остался последний урок: что делать, когда что-то сломалось, и куда идти за ответами.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Трогает ли OpenSpec git?</summary><div>Нет, никогда: ни коммитов, ни веток, ни пушей. Поэтому он встраивается в существующий процесс.</div></details>
+<details class="recall-item"><summary>Два соглашения о моменте архивации?</summary><div>После мержа PR (общий <code>specs/</code> двигают только выкаченной работой) или внутри PR (проще, но PR шумнее).</div></details>
+<details class="recall-item"><summary>Что даёт дельта спеки ревьюеру?</summary><div>Человеческую формулировку того, что change обязан делать, до чтения кода — и возможность оспорить подход дёшево.</div></details>
+<details class="recall-item"><summary>Что такое store?</summary><div>Beta-возможность: отдельный репозиторий только для планирования, на который кодовые репозитории ссылаются в режиме чтения.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/team-workflow.md">OpenSpec Docs — OpenSpec on a Team</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0015-komanda">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0014-brownfield.html"><span>Назад</span>Внедрение в legacy-проект</a>
+  <a class="next" href="0016-kogda-slomalos.html"><span>Дальше</span>Когда что-то пошло не так</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

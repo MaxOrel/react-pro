@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чеклисты: ревью и качество — OpenSpec: практический курс</title>
+<meta name="description" content="Три списка, по которым проходят перед `/opsx:apply` и перед архивацией. Распечатай и держи рядом.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-reference">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="reference" data-reference="04-chekhlisty">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Справочник</p>
+  <h1>Чеклисты: ревью и качество</h1>
+  <p class="lede">Три списка, по которым проходят перед <code>/opsx:apply</code> и перед архивацией. Распечатай и держи рядом.</p>
+  <h2>Ревью плана: две минуты до кода</h2>
+<p>Читай файлы в этом порядке — он позволяет бросить чтение как можно раньше.</p>
+<p><strong>1. <code>proposal.md</code> — та ли это задача?</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Намерение совпадает с тем, что я просил.</li>
+<li><input disabled="" type="checkbox"> Объём узнаваем и не разросся («заодно поправим авторизацию» — нет).</li>
+<li><input disabled="" type="checkbox"> Объём конкретен: «добавить переключатель тёмной темы с учётом системной настройки», а не «улучшить настройки».</li>
+<li><input disabled="" type="checkbox"> Есть раздел о том, чего мы <strong>не</strong> делаем.</li>
+</ul>
+<p>Не сошлось — останавливайся здесь, дальше не читай.</p>
+<p><strong>2. <code>specs/…/spec.md</code> — правильно ли определено «готово»?</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Каждое требование — одно наблюдаемое поведение с <code>SHALL</code>/<code>MUST</code>.</li>
+<li><input disabled="" type="checkbox"> Каждое требование достаточно конкретно, чтобы его проверил человек, не видевший код.</li>
+<li><input disabled="" type="checkbox"> У каждого требования есть сценарий, который его действительно проверяет.</li>
+<li><input disabled="" type="checkbox"> Покрыт не только счастливый путь: ошибка, пустое значение, повтор, истечение срока.</li>
+<li><input disabled="" type="checkbox"> <strong>Случай, который волнует меня больше всего, покрыт сценарием.</strong></li>
+<li><input disabled="" type="checkbox"> Секции <code>ADDED</code> / <code>MODIFIED</code> / <code>REMOVED</code> выбраны по факту (сверено с текущей спекой).</li>
+<li><input disabled="" type="checkbox"> Если есть <code>MODIFIED</code> — в него перенесены все уцелевшие сценарии.</li>
+</ul>
+<p><strong>3. <code>tasks.md</code> — вменяем ли план работ?</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Каждая задача прослеживается до требования.</li>
+<li><input disabled="" type="checkbox"> Нет одной огромной задачи «реализовать фичу».</li>
+<li><input disabled="" type="checkbox"> Ничего не выходит за только что одобренный объём.</li>
+</ul>
+<p><strong>Итог:</strong> меня устроит, если ассистент построит ровно это и ничего больше? Да — <code>/opsx:apply</code>. Нет — правь файл или скажи ассистенту, что не так.</p>
+<h2>Качество требований и сценариев</h2>
+<p><strong>Требование</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Одно утверждение, один <code>SHALL</code>/<code>MUST</code>. Три «а ещё» — это три требования.</li>
+<li><input disabled="" type="checkbox"> Наблюдаемо снаружи кода. «Handle large uploads gracefully» — не годится.</li>
+<li><input disabled="" type="checkbox"> Правильная сила: <code>MUST</code>/<code>SHALL</code> по умолчанию; <code>SHOULD</code> — только если правда «если нет веской причины»; <code>MAY</code> — действительно опционально.</li>
+<li><input disabled="" type="checkbox"> Нет деталей реализации: имён классов, библиотек, порядка вызовов. Это в <code>design.md</code>.</li>
+</ul>
+<p><strong>Сценарий</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> Конкретная ситуация с конкретным исходом, а не пересказ требования.</li>
+<li><input disabled="" type="checkbox"> Название говорит, какой случай покрыт: «Rejects an expired token», а не «Test 2».</li>
+<li><input disabled="" type="checkbox"> Из него можно написать автотест.</li>
+<li><input disabled="" type="checkbox"> Среди сценариев требования есть хотя бы один неудобный случай.</li>
+</ul>
+<p><strong>Проверка:</strong> сможет ли тестировщик, никогда не видевший код, однозначно сказать, выполнено требование или нет?</p>
+<h2>Размер change</h2>
+<p>Признаки, что change надо разделить:</p>
+<ul>
+<li><input disabled="" type="checkbox"> Намерение не формулируется одним предложением без «а ещё».</li>
+<li><input disabled="" type="checkbox"> Раздел объёма читается как список несвязанных фич.</li>
+<li><input disabled="" type="checkbox"> Ревью займёт полдня — значит, его не сделают.</li>
+<li><input disabled="" type="checkbox"> Двое не смогут работать над этим, не сталкиваясь.</li>
+<li><input disabled="" type="checkbox"> Половину задач можно было бы выкатить отдельно.</li>
+</ul>
+<p>Обратная крайность: правке опечатки не нужны три требования и design-документ. Соизмеряй церемонию со ставками.</p>
+<h2>Обновить change или завести новый</h2>
+<table>
+<thead>
+<tr>
+<th>Обновить существующий</th>
+<th>Завести новый</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>То же намерение, уточнённое исполнение</td>
+<td>Намерение изменилось принципиально</td>
+</tr>
+<tr>
+<td>Объём сужается (сначала MVP)</td>
+<td>Объём взорвался в другую работу</td>
+</tr>
+<tr>
+<td>Правки от полученных знаний о коде</td>
+<td>Исходный change можно честно закрыть отдельно</td>
+</tr>
+<tr>
+<td>Подстройка design по итогам реализации</td>
+<td>Заплатки запутают сильнее, чем прояснят</td>
+</tr>
+</tbody></table>
+<h2>Перед архивацией</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Все задачи в <code>tasks.md</code> отмечены (или незакрытые оставлены осознанно).</li>
+<li><input disabled="" type="checkbox"> Код и спека согласованы: ручные правки кода отражены в дельте.</li>
+<li><input disabled="" type="checkbox"> <code>openspec validate &lt;имя&gt;</code> проходит.</li>
+<li><input disabled="" type="checkbox"> <code>/opsx:verify</code> (если включён) не нашёл критичных проблем.</li>
+<li><input disabled="" type="checkbox"> Если удаляется последнее требование домена — в <code>.openspec.yaml</code> стоит <code>retire_capabilities: true</code>.</li>
+<li><input disabled="" type="checkbox"> Если дельт нет намеренно — стоит <code>skip_specs: true</code>.</li>
+</ul>
+<h2>Командный цикл</h2>
+<pre><code class="language-text">git switch -c &lt;имя-change&gt;
+/opsx:propose &lt;имя-change&gt;
+   ↓ ревью плана по чеклисту выше
+/opsx:apply
+git commit &amp;&amp; открыть PR   ← в описании PR дельта спеки первым блоком
+   ↓ коллега читает: proposal → дельта → код
+мерж
+/opsx:archive
+</code></pre>
+  <p class="print-hint">Эта страница рассчитана на печать: Ctrl/Cmd + P — и она ложится на лист без лишнего.</p>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

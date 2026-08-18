@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Настройка под свой проект — OpenSpec: практический курс</title>
+<meta name="description" content="Один файл на 15 строк убирает большую часть претензий к сгенерированным артефактам: ассистент наконец знает твой стек и твои соглашения.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0013-nastroyka-proekta">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 4. Оснастка</p>
+  <h1>Настройка под свой проект</h1>
+  <p class="lede">Один файл на 15 строк убирает большую часть претензий к сгенерированным артефактам: ассистент наконец знает твой стек и твои соглашения.</p>
+  <p class="meta-line">Урок 13 из 16 · 8 минут</p>
+  <h2>Три уровня настройки</h2>
+<table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th>Что даёт</th>
+<th>Кому</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Конфиг проекта</strong></td>
+<td>значения по умолчанию, контекст и правила для ассистента</td>
+<td>почти всем</td>
+</tr>
+<tr>
+<td><strong>Свои схемы</strong></td>
+<td>собственный набор артефактов и их зависимости</td>
+<td>командам с особым процессом</td>
+</tr>
+<tr>
+<td><strong>Глобальные настройки</strong></td>
+<td>общие схемы для всех проектов</td>
+<td>продвинутым пользователям</td>
+</tr>
+</tbody></table>
+<p>Начинать надо с первого, и чаще всего им же и заканчивать.</p>
+<h2><code>openspec/config.yaml</code></h2>
+<pre><code class="language-yaml">schema: spec-driven
+
+context: |
+  Tech stack: TypeScript, React, Node.js, PostgreSQL
+  API style: RESTful, documented in docs/api.md
+  Testing: Jest + React Testing Library
+  We value backwards compatibility for all public APIs
+
+rules:
+  proposal:
+    - Include rollback plan
+    - Identify affected teams
+  specs:
+    - Use Given/When/Then format
+    - Reference existing patterns before inventing new ones
+
+operations:
+  apply:
+    guidance:
+      - Run focused tests before the full suite
+  archive:
+    guidance:
+      - Keep the completion summary concise
+</code></pre><p>Как это работает:</p>
+<ul>
+<li><strong><code>context</code></strong> подмешивается в <strong>каждый</strong> запрос на генерацию артефакта. Это самый надёжный способ рассказать про стек: надеяться, что ассистент сам прочитает какой-то файл с соглашениями, — способ ненадёжный.</li>
+<li><strong><code>rules</code></strong> подмешиваются <strong>только</strong> для соответствующего артефакта. Правило для <code>specs</code> не будет мешаться при генерации <code>proposal</code>.</li>
+<li><strong><code>operations.*.guidance</code></strong> — необязательные советы о том, как проводить <code>apply</code> и <code>archive</code>. Это именно советы: ассистент рассматривает каждый пункт и следует тем, что применимы и не конфликтуют со встроенным процессом.</li>
+</ul>
+<p>Ограничения, которые полезно знать сразу: файл должен называться именно <code>config.yaml</code> (не <code>.yml</code>), перезапуск после правки не нужен, а <code>context</code> ограничен 50 КБ — он идёт в каждый запрос, поэтому его выгодно держать сжатым. Длинное лучше не вставлять, а упомянуть ссылкой на документ.</p>
+<p>Идентификаторы в <code>rules</code> должны совпадать с артефактами схемы. Для <code>spec-driven</code> это <code>proposal</code>, <code>specs</code>, <code>design</code>, <code>tasks</code>; посмотреть для любой схемы — <code>openspec schemas --json</code>.</p>
+<h2>Артефакты на русском языке</h2>
+<p>Отдельная приятная возможность: язык генерации задаётся тем же <code>context</code>.</p>
+<pre><code class="language-yaml">schema: spec-driven
+
+context: |
+  Язык: русский.
+  Все артефакты (proposal, спеки, design, tasks) писать на русском языке.
+  Технические термины, названия файлов, идентификаторы и примеры кода
+  оставлять на английском: API, REST, GraphQL, названия функций и путей.
+
+  Стек: TypeScript, React 18, Node.js 20, PostgreSQL + Prisma.
+</code></pre><p>Второй абзац важен не меньше первого. Без него ассистент начнёт переводить всё подряд, включая термины и имена сущностей, и спеки станут хуже читаться, а не лучше.</p>
+<p>Ключевые слова RFC 2119 (<code>SHALL</code>, <code>MUST</code>, <code>SHOULD</code>, <code>MAY</code>) и структурные заголовки дельт (<code>## ADDED Requirements</code>, <code>### Requirement:</code>, <code>#### Scenario:</code>) переводить нельзя — по ним OpenSpec разбирает файлы. Их стоит явно перечислить в контексте как исключения:</p>
+<pre><code class="language-yaml">context: |
+  Язык: русский.
+  Заголовки структуры оставлять на английском без изменений:
+  &quot;## ADDED Requirements&quot;, &quot;## MODIFIED Requirements&quot;, &quot;## REMOVED Requirements&quot;,
+  &quot;### Requirement:&quot;, &quot;#### Scenario:&quot;, а также ключевые слова
+  SHALL, MUST, SHOULD, MAY и GIVEN/WHEN/THEN.
+  Русским пишем только содержательный текст.
+</code></pre><p>Проверить, что контекст действительно доезжает:</p>
+<pre><code class="language-bash">openspec instructions proposal --change my-change
+</code></pre><p>В выводе должен быть твой контекст.</p>
+<h2>Свои схемы</h2>
+<p>Когда конфига мало, можно поменять сам набор артефактов. Самый быстрый путь — форкнуть встроенную схему:</p>
+<pre><code class="language-bash">openspec schema fork spec-driven my-workflow
+</code></pre><p>Получится копия в <code>openspec/schemas/my-workflow/</code>:</p>
+<pre><code class="language-text">openspec/schemas/my-workflow/
+├── schema.yaml           # определение workflow
+└── templates/
+    ├── proposal.md       # шаблон для каждого артефакта
+    ├── spec.md
+    ├── design.md
+    └── tasks.md
+</code></pre><p>Внутри <code>schema.yaml</code> описываются артефакты и их зависимости:</p>
+<pre><code class="language-yaml">name: my-workflow
+version: 1
+description: My team's custom workflow
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    template: proposal.md
+    instruction: |
+      Create a proposal that explains WHY this change is needed.
+    requires: []
+
+  - id: design
+    generates: design.md
+    template: design.md
+    requires: [proposal]
+
+  - id: tasks
+    generates: tasks.md
+    template: tasks.md
+    requires: [design]
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+</code></pre><p>Полезные приёмы: минимальная схема <code>rapid</code> из двух артефактов (<code>proposal</code> → <code>tasks</code>) для мелких итераций; добавление артефакта <code>review</code> между <code>design</code> и <code>tasks</code>, если у команды принят предварительный ревью-чеклист.</p>
+<p><strong>Шаблоны</strong> — это Markdown-файлы, которые подмешиваются в запрос при создании артефакта. Правка шаблона меняет вывод ассистента сразу, никакой пересборки не требуется. Именно шаблоны — самый простой способ добиться, чтобы у всех proposal в проекте была, скажем, секция «План отката».</p>
+<p>Проверить и понять, откуда берётся схема:</p>
+<pre><code class="language-bash">openspec schema validate my-workflow   # синтаксис, шаблоны, отсутствие циклов
+openspec schemas                        # что доступно
+openspec schema which my-workflow       # откуда резолвится
+</code></pre><p>Порядок разрешения схемы: флаг <code>--schema</code> → метаданные change (<code>.openspec.yaml</code>) → конфиг проекта → встроенная <code>spec-driven</code>.</p>
+<h2>Готовые схемы сообщества</h2>
+<p>Существуют схемы от сообщества, живущие в отдельных репозиториях: <code>intent-driven</code> (добавляет ADR-записи об архитектурных решениях), <code>superpowers-bridge</code>, <code>nanopm</code> (продуктовый пайплайн перед разработкой), <code>e2e-runbooks</code>, <code>anvil</code> (TDD-дисциплина и состязательное ревью). Они не встроены в OpenSpec — схему копируют в <code>openspec/schemas/&lt;имя&gt;/</code> по инструкции из её репозитория. Каталог — в <a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md#community-schemas">разделе Community Schemas</a>.</p>
+<div class="quiz" data-answer="0">
+<p class="quiz-question">Чем <code>context</code> отличается от <code>rules</code> в <code>config.yaml</code>?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Контекст подмешивается во все артефакты, правила — только в свой</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Контекст читается один раз при init, правила — при каждом запросе</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Контекст задаёт схему проекта, а правила — шаблоны для артефактов</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Поэтому в контекст идёт стек и общие соглашения, а в правила — то, что относится к конкретному артефакту: например, формат сценариев для спек.</p>
+</div><div class="quiz" data-answer="1">
+<p class="quiz-question">Что нельзя переводить на русский при генерации артефактов?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Названия требований и текст сценариев внутри delta-спек</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Структурные заголовки дельт и ключевые слова SHALL, MUST, GIVEN</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Комментарии и пояснения в шаблонах артефактов схемы</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>По этим заголовкам и словам OpenSpec разбирает файлы. Содержательный текст пишется по-русски, разметка остаётся английской.</p>
+</div><h2>Практика</h2>
+<ol>
+<li>Создай или открой <code>openspec/config.yaml</code> в своём проекте и заполни <code>context</code>: стек, стиль API, чем тестируете, что для вас неприемлемо (например, ломать обратную совместимость).</li>
+<li>Добавь язык, если хочешь артефакты на русском, — вместе с исключениями для структурных заголовков.</li>
+<li>Добавь одно правило для <code>specs</code>, отражающее вашу практику.</li>
+<li>Проверь: <code>openspec instructions proposal --change &lt;любой-change&gt;</code> — контекст должен быть в выводе.</li>
+<li>Сгенерируй новый change и сравни с прежними. Разница обычно заметна сразу.</li>
+</ol>
+<h2>Что дальше</h2>
+<p>Настроено. Последний модуль — про реальность: внедрение в большой legacy-проект и работа в команде.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Где живёт настройка проекта?</summary><div>В <code>openspec/config.yaml</code> (именно <code>.yaml</code>), правки применяются сразу, без перезапуска.</div></details>
+<details class="recall-item"><summary>Как получить артефакты на русском?</summary><div>Указать язык в <code>context</code> и явно перечислить исключения: структурные заголовки и ключевые слова остаются английскими.</div></details>
+<details class="recall-item"><summary>Ограничение на размер контекста?</summary><div>50 КБ — он подмешивается в каждый запрос, поэтому его держат сжатым.</div></details>
+<details class="recall-item"><summary>Быстрый способ сделать свою схему?</summary><div><code>openspec schema fork spec-driven my-workflow</code>, затем править <code>schema.yaml</code> и шаблоны.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md">OpenSpec Docs — Customization</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0013-nastroyka-proekta">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0012-cli-na-kazhdyy-den.html"><span>Назад</span>CLI на каждый день</a>
+  <a class="next" href="0014-brownfield.html"><span>Дальше</span>Внедрение в legacy-проект</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хорошие требования и сценарии — OpenSpec: практический курс</title>
+<meta name="description" content="Спеку ты почти никогда не пишешь с нуля — её пишет ассистент, а ты доводишь до ума. Вот что значит «до ума».">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0009-horoshie-trebovaniya">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 3. Качество плана</p>
+  <h1>Хорошие требования и сценарии</h1>
+  <p class="lede">Спеку ты почти никогда не пишешь с нуля — её пишет ассистент, а ты доводишь до ума. Вот что значит «до ума».</p>
+  <p class="meta-line">Урок 9 из 16 · 8 минут</p>
+  <h2>Спека — это поведение, а не код</h2>
+<p>Спека говорит, что система <strong>делает</strong>, в терминах, которые может проверить кто угодно, а не как она устроена.</p>
+<pre><code class="language-markdown">### Requirement: Session Timeout
+The system SHALL expire a session after 30 minutes of inactivity.
+
+#### Scenario: Idle timeout
+- GIVEN an authenticated session
+- WHEN 30 minutes pass with no activity
+- THEN the session is invalidated and the user must re-authenticate
+</code></pre><p>Всё «как» — очередь, библиотека, схема таблицы — живёт в <code>design.md</code> или в коде. Когда поведение и реализация смешиваются в одном требовании, требование перестаёт быть проверяемым и начинает устаревать при первой же правке кода.</p>
+<h2>Что делает требование хорошим</h2>
+<p>Хорошее требование — это <strong>одно</strong> поведение, сформулированное так просто, что его можно отдать другому человеку на проверку.</p>
+<ul>
+<li><strong>Одно утверждение, один <code>SHALL</code>/<code>MUST</code>.</strong> Если в требовании три «а ещё» — это три требования. Раздели.</li>
+<li><strong>Наблюдаемость.</strong> Человек снаружи кода должен уметь сказать, выполняется оно или нет. «The system SHALL show an error banner when the upload exceeds 10 MB» — наблюдаемо. «The system SHALL handle large uploads gracefully» — нет.</li>
+<li><strong>Правильная сила.</strong> OpenSpec использует ключевые слова RFC 2119, и они значат разное:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Ключевое слово</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MUST</code> / <code>SHALL</code></td>
+<td>жёсткое требование, обсуждению не подлежит</td>
+</tr>
+<tr>
+<td><code>SHOULD</code></td>
+<td>сильная рекомендация, отступление допустимо при обосновании</td>
+</tr>
+<tr>
+<td><code>MAY</code></td>
+<td>действительно опционально</td>
+</tr>
+</tbody></table>
+<p>По умолчанию тянись к <code>MUST</code>/<code>SHALL</code>. <code>SHOULD</code> бери только тогда, когда правда имеешь в виду «если нет веской причины поступить иначе».</p>
+<p>Проверка требования: <strong>сможет ли тестировщик, никогда не видевший код, сказать, прошло оно или нет?</strong> Не сможет — требование надо заострить.</p>
+<h2>Что делает сценарий хорошим</h2>
+<p>Сценарии — то, ради чего требование окупается. Каждый — конкретный GIVEN / WHEN / THEN, из которого можно сделать автотест.</p>
+<ul>
+<li><strong>Он проверяет своё требование.</strong> Сценарий, пересказывающий требование другими словами, не проверяет ничего. Нужна конкретная ситуация с конкретным исходом.</li>
+<li><strong>Покрывай не только счастливый путь.</strong> Успешный логин — это легко. Пустой ввод, протухший токен, второй клик, отвалившаяся сеть — вот где живут баги и где сценарий стоит дороже всего.</li>
+<li><strong>Называй случай в заголовке.</strong> «Scenario: Rejects an expired token» сразу говорит ревьюеру, что покрыто. «Scenario: Test 2» — не говорит ничего.</li>
+</ul>
+<p>Полезная привычка перед одобрением плана: спроси себя, <strong>какой один случай я расстроюсь увидеть сломанным</strong> — и убедись, что для него есть сценарий.</p>
+<h2>Правильный размер change</h2>
+<p>Самая частая ошибка — не кривая формулировка требования, а change, который пытается быть тремя change.</p>
+<p><strong>У хорошего change одно намерение, которое формулируется одним предложением.</strong> «Добавить переключатель тёмной темы.» «Ограничить частоту запросов к эндпоинту логина.» «Перевести сессии с кук на токены.» Если в описании много «а ещё» — пора делить.</p>
+<p>Признаки, что change раздулся:</p>
+<ul>
+<li>Раздел объёма в proposal читается как список несвязанных фич.</li>
+<li>Ревью займёт полдня — а значит, его никто не сделает.</li>
+<li>Два человека не смогут работать над этим, не сталкиваясь.</li>
+<li>Половину задач можно было бы выкатить отдельно.</li>
+</ul>
+<p>Мелкие change легче ревьюить, легче сделать за один заход и легче понять через полгода, когда от работы останется только архив. Несколько change спокойно идут параллельно — это отдельные папки.</p>
+<p>Обратная крайность тоже бывает: правке опечатки не нужны три требования и design-документ. Соизмеряй церемонию со ставками.</p>
+<h2>Как направлять ассистента</h2>
+<p>Раз первый черновик пишет <code>/opsx:propose</code>, качество результата зависит от качества входа. Требования руками писать не нужно — нужно точно прицелить ассистента:</p>
+<ul>
+<li><strong>Назови намерение и границу.</strong> <em>«Добавь переключатель тёмной темы, при первой загрузке следующий системной настройке — существующий theme API не трогай.»</em> Половина про «не трогай» важна не меньше первой.</li>
+<li><strong>Назови случаи, которые тебя волнуют.</strong> <em>«Убедись, что есть сценарий для пользователя, который уже выбрал тему вручную.»</em> Ассистент покрывает то, на что ему указали.</li>
+<li><strong>Потом правь.</strong> Это обычный Markdown: ужесточи размытый <code>SHALL</code>, удали пустой сценарий, добавь пропущенный случай. Или попроси ассистента: <em>«требование про таймаут размыто, зафиксируй 30 минут».</em></li>
+</ul>
+<p>Черновик → заострить → повторить. Пара таких кругов даёт спеку, которой можно доверять.</p>
+<h2>Быстрый чеклист</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Каждое требование — одно наблюдаемое поведение с <code>SHALL</code>/<code>MUST</code>.</li>
+<li><input disabled="" type="checkbox"> В требования не просочились детали реализации.</li>
+<li><input disabled="" type="checkbox"> У каждого требования есть сценарий, который его реально проверяет.</li>
+<li><input disabled="" type="checkbox"> Важные краевые и ошибочные случаи покрыты, не только счастливый путь.</li>
+<li><input disabled="" type="checkbox"> Секции <code>ADDED</code> / <code>MODIFIED</code> / <code>REMOVED</code> выбраны по факту, сверены с текущей спекой.</li>
+<li><input disabled="" type="checkbox"> У всего change одно намерение, формулируемое одним предложением.</li>
+</ul>
+<div class="quiz" data-answer="1">
+<p class="quiz-question">Какое требование сформулировано правильно?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">The system SHALL handle large file uploads gracefully and safely</button></li>
+<li><button type="button" class="quiz-option" data-index="1">The system SHALL show an error banner when an upload exceeds 10 MB</button></li>
+<li><button type="button" class="quiz-option" data-index="2">The system SHALL use the streaming parser for uploads over 10 MB</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Первое непроверяемо («gracefully» — это как?), третье описывает реализацию и место ему в design. Второе наблюдаемо и проверяемо.</p>
+</div><div class="quiz" data-answer="1">
+<p class="quiz-question">Признак того, что change стоит разделить надвое?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">В нём больше десяти задач в файле <code>tasks.md</code> после генерации</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Его намерение не формулируется одним предложением без «а ещё»</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Он затрагивает файлы сразу в нескольких директориях проекта</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Считать надо не задачи и не файлы, а намерения. Одно намерение — один change; появилось второе — это второй change.</p>
+</div><h2>Практика</h2>
+<p>Возьми дельту своего change и переработай её по трём шагам:</p>
+<ol>
+<li>Найди самое размытое требование и сделай его проверяемым: подставь число, конкретный текст ошибки, конкретное состояние.</li>
+<li>Найди требование с одним счастливым сценарием и допиши краевой: ошибка, пустое значение, повторный вызов.</li>
+<li>Скажи вслух намерение change одним предложением. Не получилось без «а ещё» — раздели change.</li>
+</ol>
+<h2>Что дальше</h2>
+<p>План хорош. Но реальность вмешивается: в процессе реализации выясняется, что что-то не так. Следующий урок — про правки на ходу.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Разница между MUST/SHALL, SHOULD и MAY?</summary><div>MUST/SHALL — жёстко, обсуждению не подлежит. SHOULD — рекомендация с правом обоснованного отступления. MAY — опционально.</div></details>
+<details class="recall-item"><summary>Проверка качества требования?</summary><div>Сможет ли тестировщик, не видевший код, однозначно сказать, выполнено оно или нет.</div></details>
+<details class="recall-item"><summary>Что делает сценарий ценным?</summary><div>Конкретность и покрытие неудобных случаев: ошибка, пустой ввод, повтор, протухший токен — а не пересказ требования.</div></details>
+<details class="recall-item"><summary>Как понять, что change слишком большой?</summary><div>Его намерение не укладывается в одно предложение; ревью займёт полдня; половина задач могла бы уехать отдельно.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/writing-specs.md">OpenSpec Docs — Writing Good Specs</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0009-horoshie-trebovaniya">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0008-revyu-plana.html"><span>Назад</span>Ревью плана за две минуты</a>
+  <a class="next" href="0010-pravki-i-iteracii.html"><span>Дальше</span>Правки на ходу</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

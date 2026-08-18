@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Глоссарий — OpenSpec: практический курс</title>
+<meta name="description" content="Термины оставлены в оригинале — так они выглядят в документации, именах файлов и выводе CLI. Здесь их значения.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-reference">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="reference" data-reference="01-glossariy">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Справочник</p>
+  <h1>Глоссарий</h1>
+  <p class="lede">Термины оставлены в оригинале — так они выглядят в документации, именах файлов и выводе CLI. Здесь их значения.</p>
+  <h2>Основные существительные</h2>
+<p><strong>Spec (спека).</strong> Документ, описывающий, как ведёт себя часть системы. Спеки живут в <code>openspec/specs/</code>, разложены по доменам, состоят из требований и сценариев. Спека — согласованный ответ на вопрос «что делает эта программа».</p>
+<p><strong>Source of truth (источник истины).</strong> Директория <code>openspec/specs/</code> целиком. Хранит текущее согласованное поведение системы. Change предлагают правки к ней, архивация их применяет.</p>
+<p><strong>Change.</strong> Одна единица работы, упакованная в папку <code>openspec/changes/&lt;имя&gt;/</code>. Содержит всё про эту работу: proposal, design, tasks и правки спек. Один change — одна фича или один фикс.</p>
+<p><strong>Artifact (артефакт).</strong> Документ внутри change. Стандартные артефакты: proposal, delta-спеки, design, tasks. Создаются в порядке зависимостей и питают друг друга.</p>
+<p><strong>Delta spec (дельта).</strong> Спека внутри change, описывающая только то, что меняется, через секции <code>ADDED</code>, <code>MODIFIED</code>, <code>REMOVED</code>, а не пересказывающая спеку целиком. Именно это позволяет OpenSpec чисто править существующие системы.</p>
+<p><strong>Domain (домен).</strong> Логическая группировка спек: <code>auth/</code>, <code>payments/</code>, <code>ui/</code>. Домены выбираются под то, как о системе думает команда.</p>
+<h2>Внутри спеки</h2>
+<p><strong>Requirement (требование).</strong> Одно поведение, которым система обязана обладать, обычно с ключевым словом RFC 2119: «The system SHALL expire sessions after 30 minutes». Требования говорят <strong>что</strong>, а не <strong>как</strong>.</p>
+<p><strong>Scenario (сценарий).</strong> Конкретный проверяемый пример требования в действии, обычно в форме GIVEN / WHEN / THEN. Сценарий делает требование верифицируемым: из него можно написать автотест.</p>
+<p><strong>Ключевые слова RFC 2119.</strong> MUST, SHALL, SHOULD, MAY — стандартизированные слова, задающие строгость требования. MUST и SHALL — абсолютны. SHOULD — рекомендация с правом обоснованного отступления. MAY — опционально.</p>
+<h2>Артефакты</h2>
+<p><strong>Proposal (<code>proposal.md</code>).</strong> «Зачем» и «что»: намерение, объём и подход крупными мазками. Первый создаваемый артефакт.</p>
+<p><strong>Design (<code>design.md</code>).</strong> «Как»: технический подход, архитектурные решения, ожидаемо затрагиваемые файлы. Для простых change необязателен.</p>
+<p><strong>Tasks (<code>tasks.md</code>).</strong> Чеклист реализации с чекбоксами. По нему идёт <code>/opsx:apply</code>, отмечая выполненное.</p>
+<h2>Жизненный цикл</h2>
+<p><strong>Archive (архивация).</strong> Завершение change: delta-спеки вливаются в главные спеки, папка change переезжает в <code>openspec/changes/archive/ГГГГ-ММ-ДД-&lt;имя&gt;/</code>. После этого спеки описывают новую реальность.</p>
+<p><strong>Sync.</strong> Слияние delta-спек change в главные спеки <strong>без</strong> архивации самого change. Обычно происходит автоматически (архивация предлагает), но доступно отдельно как <code>/opsx:sync</code> для долгоживущих change.</p>
+<h2>Процесс и команды</h2>
+<p><strong>OPSX.</strong> Текущий стандартный процесс OpenSpec, построенный вокруг гибких действий вместо жёстких фаз. Его slash-команды начинаются с <code>/opsx:</code>.</p>
+<p><strong>Slash-команда.</strong> Команда, которую набирают <strong>в чате AI-ассистента</strong>: <code>/opsx:propose</code>. Slash-команды ведут процесс. Это не терминальные команды.</p>
+<p><strong>Explore (<code>/opsx:explore</code>).</strong> Команда-собеседник. Читает код, сравнивает варианты, превращает расплывчатую идею в конкретный план, не создавая артефактов и не трогая код. Рекомендуемая точка входа, когда есть проблема, но нет плана.</p>
+<p><strong>CLI.</strong> Программа <code>openspec</code>, запускаемая в терминале. Настраивает проекты, показывает и валидирует change, открывает дашборд, архивирует. Терминальная половина OpenSpec.</p>
+<p><strong>Skill (навык).</strong> Папка с инструкциями (<code>.../skills/openspec-*/SKILL.md</code>), которую ассистент подхватывает сам. Формирующийся кросс-инструментальный стандарт доставки процесса OpenSpec ассистенту.</p>
+<p><strong>Command file (командный файл).</strong> Файл slash-команды под конкретный инструмент (<code>.../commands/opsx-*</code>). Более старый механизм, поддерживается наравне с навыками.</p>
+<p><strong>Profile (профиль).</strong> Набор slash-команд, устанавливаемых в проект. <strong>Core</strong> (по умолчанию): <code>propose</code>, <code>explore</code>, <code>apply</code>, <code>update</code>, <code>sync</code>, <code>archive</code>. <strong>Расширенный</strong> добавляет <code>new</code>, <code>continue</code>, <code>ff</code>, <code>verify</code>, <code>bulk-archive</code>, <code>onboard</code>. Меняется через <code>openspec config profile</code>.</p>
+<p><strong>Delivery (доставка).</strong> Что именно OpenSpec ставит для твоих инструментов: навыки, командные файлы или и то и другое. Настраивается глобально, применяется через <code>openspec update</code>.</p>
+<h2>Настройка</h2>
+<p><strong>Schema (схема).</strong> Определение того, какие артефакты есть в процессе и как они зависят друг от друга. Встроенная по умолчанию — <code>spec-driven</code> (proposal → specs → design → tasks). Можно форкнуть или написать свою.</p>
+<p><strong>Template (шаблон).</strong> Markdown-файл внутри схемы, задающий форму того, что ассистент сгенерирует для артефакта. Правка шаблона меняет вывод сразу, без пересборки.</p>
+<p><strong>Project config (<code>openspec/config.yaml</code>).</strong> Настройки проекта: схема по умолчанию, <code>context:</code> (подмешивается в каждый запрос) и <code>rules:</code> по артефактам. Простейший способ рассказать OpenSpec про твой стек.</p>
+<p><strong>Context injection (подмешивание контекста).</strong> Помещение сведений о проекте в поле <code>context:</code> файла <code>config.yaml</code>, чтобы они автоматически добавлялись к каждому генерируемому артефакту. Надёжнее, чем надеяться, что ассистент прочитает отдельный файл.</p>
+<p><strong>Dependency graph (граф зависимостей).</strong> Направленный граф, образованный связями <code>requires:</code> между артефактами. Он ацикличен: стрелки идут только вперёд. По нему OpenSpec понимает, что можно создавать дальше.</p>
+<p><strong>Enablers, not gates (подпорки, а не шлагбаумы).</strong> Принцип: зависимости артефактов показывают, что стало <strong>возможным</strong>, а не что <strong>обязательно</strong>. Любой артефакт можно править в любой момент.</p>
+<h2>Координация между репозиториями (beta)</h2>
+<p>Термины нужны, только если планирование выходит за пределы одного репозитория.</p>
+<p><strong>Store.</strong> Отдельный репозиторий, единственная задача которого — планирование. Имеет ту же структуру <code>openspec/</code> (specs и changes) плюс небольшой файл идентичности. Регистрируется на машине один раз, по имени, после чего любая команда OpenSpec может работать в нём.</p>
+<p><strong>Reference (ссылка).</strong> Объявление в <code>openspec/config.yaml</code> кодового репозитория о том, на какой store он опирается. Ссылки работают <strong>только на чтение</strong>: репозиторий сохраняет свой корень, а запись в store — всегда явное действие.</p>
+<p><strong>Working context (рабочий контекст).</strong> То, что собирает <code>openspec context</code>: корень OpenSpec текущего репозитория плюс все store, на которые он ссылается, с командами получения содержимого.</p>
+<p><strong>Workset.</strong> Личный, локальный для машины набор папок, которые ты открываешь вместе (store рядом с кодовыми репозиториями). Создаётся явно через <code>openspec workset create</code> и никогда не коммитится.</p>
+
+  <p class="print-hint">Эта страница рассчитана на печать: Ctrl/Cmd + P — и она ложится на лист без лишнего.</p>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

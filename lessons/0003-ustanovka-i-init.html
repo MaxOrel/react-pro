@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Установка и openspec init — OpenSpec: практический курс</title>
+<meta name="description" content="Две команды в терминале — и проект готов. Разбираем, что именно они создали и как это проверить.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0003-ustanovka-i-init">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 1. Модель в голове</p>
+  <h1>Установка и openspec init</h1>
+  <p class="lede">Две команды в терминале — и проект готов. Разбираем, что именно они создали и как это проверить.</p>
+  <p class="meta-line">Урок 3 из 16 · 8 минут</p>
+  <h2>Что нужно заранее</h2>
+<p><strong>Node.js 20.19.0 или новее.</strong> Проверь:</p>
+<pre><code class="language-bash">node --version
+</code></pre><p>Это единственное требование. OpenSpec ставится глобально, как любая CLI-утилита.</p>
+<h2>Установка</h2>
+<pre><code class="language-bash">npm install -g @fission-ai/openspec@latest
+</code></pre><p>Работают и другие менеджеры пакетов:</p>
+<pre><code class="language-bash">pnpm add -g @fission-ai/openspec@latest
+yarn global add @fission-ai/openspec@latest   # только yarn 1.x
+bun add -g @fission-ai/openspec@latest        # но запускается всё равно на Node
+</code></pre><p>Есть и Nix: <code>nix run github:Fission-AI/OpenSpec -- init</code> запускает без установки.</p>
+<p>Проверка:</p>
+<pre><code class="language-bash">openspec --version
+</code></pre><p>Если получаешь <code>command not found</code>, глобальная папка <code>bin</code> не попала в <code>PATH</code>. Узнать, где она: <code>npm prefix -g</code> — на macOS и Linux бинарники лежат в подпапке <code>bin/</code>, на Windows прямо в этой директории.</p>
+<blockquote>
+<p>Не хочешь делать это руками — в документации есть <a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md#install-with-your-ai-assistant">готовый промпт для ассистента</a>: он ставит CLI, инициализирует проект и отчитывается о результате. Промпт намеренно останавливается и спрашивает разрешения перед всем, что требует привилегий, и никогда не правит файлы твоей оболочки.</p>
+</blockquote>
+<h2>Инициализация проекта</h2>
+<pre><code class="language-bash">cd your-project
+openspec init
+</code></pre><p><code>init</code> спросит, какими AI-инструментами ты пользуешься, и настроит их. Неинтерактивно:</p>
+<pre><code class="language-bash">openspec init --tools claude,cursor   # конкретные инструменты
+openspec init --tools all             # все поддерживаемые
+openspec init --tools none            # без настройки инструментов
+</code></pre><p>Полезные флаги: <code>--force</code> — молча убрать файлы от старых версий OpenSpec; <code>--profile core|custom</code> — переопределить профиль команд для этого запуска.</p>
+<p>Инструментов больше тридцати, идентификаторы у них свои (<code>github-copilot</code> для Copilot, <code>roocode</code> для Zoo Code, <code>devin</code> для Devin Desktop). Полный список — в <code>openspec init --help</code> и в <a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md">Supported Tools</a>.</p>
+<h2>Что появилось на диске</h2>
+<pre><code class="language-text">openspec/
+├── specs/              # источник истины: как система ведёт себя сейчас
+│   └── &lt;домен&gt;/
+│       └── spec.md
+├── changes/            # предлагаемые изменения, по папке на каждое
+│   └── &lt;имя-change&gt;/
+│       ├── proposal.md
+│       ├── design.md
+│       ├── tasks.md
+│       └── specs/      # delta-спеки: что именно меняется
+│           └── &lt;домен&gt;/
+│               └── spec.md
+└── config.yaml         # настройки проекта (необязательно)
+
+.claude/skills/         # навыки Claude Code, если выбран claude
+.cursor/commands/       # команды Cursor, если выбран cursor
+...                     # свои директории у остальных инструментов
+</code></pre><p>Две ключевые директории уже знакомы по первому уроку: <code>specs/</code> — что правда, <code>changes/</code> — что предлагается. Сразу после <code>init</code> они пустые, и это нормально: спеки будут наполняться по мере того, как ты будешь архивировать change.</p>
+<p>Файлы инструментов (<code>.claude/</code>, <code>.cursor/</code> и прочие) — то, благодаря чему в чате работают slash-команды. Их генерирует OpenSpec, и он же их перезаписывает при обновлении: свои инструкции держи в других файлах.</p>
+<h2>Какие команды у тебя появились</h2>
+<p>По умолчанию ставится профиль <strong>core</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/opsx:explore</code></td>
+<td>подумать над идеей вместе с AI до того, как заводить change</td>
+</tr>
+<tr>
+<td><code>/opsx:propose</code></td>
+<td>создать change и сразу набросать все планирующие артефакты</td>
+</tr>
+<tr>
+<td><code>/opsx:apply</code></td>
+<td>реализовать change по списку задач</td>
+</tr>
+<tr>
+<td><code>/opsx:update</code></td>
+<td>пересобрать планирующие артефакты, сохранив их согласованность</td>
+</tr>
+<tr>
+<td><code>/opsx:sync</code></td>
+<td>влить delta-спеки в главные спеки (обычно происходит само)</td>
+</tr>
+<tr>
+<td><code>/opsx:archive</code></td>
+<td>завершить change и убрать его в архив</td>
+</tr>
+</tbody></table>
+<p>Есть расширенный набор для тех, кому нужен более мелкий шаг: <code>/opsx:new</code>, <code>/opsx:continue</code>, <code>/opsx:ff</code>, <code>/opsx:verify</code>, <code>/opsx:bulk-archive</code>, <code>/opsx:onboard</code>. Включается так:</p>
+<pre><code class="language-bash">openspec config profile   # выбрать профиль и набор workflow
+openspec update           # применить выбор к текущему проекту
+</code></pre><p>Курс работает на профиле core и отдельно помечает команды из расширенного набора.</p>
+<h2>Обновление</h2>
+<p>Обновление всегда в два шага: сначала пакет, потом файлы в проекте.</p>
+<pre><code class="language-bash">npm install -g @fission-ai/openspec@latest   # или аналог твоего менеджера
+openspec update                              # внутри каждого проекта
+</code></pre><p>Порядок важен. Инструкции для ассистента генерирует <strong>установленная</strong> версия CLI, поэтому <code>openspec update</code> на старом CLI честно сообщит, что всё актуально, и не принесёт новых команд. Современные версии сами проверяют реестр npm и предлагают обновиться — соглашайся.</p>
+<h2>Как удалить</h2>
+<p>Отдельной команды удаления нет: OpenSpec — это глобальный пакет плюс файлы в проекте.</p>
+<pre><code class="language-bash">npm uninstall -g @fission-ai/openspec
+rm -rf openspec/          # только если история спек больше не нужна
+</code></pre><p>Подумай перед вторым шагом: <code>openspec/specs/</code> и <code>openspec/changes/archive/</code> — это твоя запись о том, как система работает и почему менялась.</p>
+<div class="quiz" data-answer="0">
+<p class="quiz-question">В каком порядке правильно обновлять OpenSpec?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Сначала обновить пакет, затем выполнить <code>openspec update</code> в проекте</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Сначала <code>openspec update</code> в проекте, затем обновить сам пакет</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Достаточно одного <code>openspec update</code>: он обновляет и пакет тоже</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Файлы инструкций генерирует установленный CLI. Если он старый, обновление проекта просто скажет «всё актуально» и новые команды не появятся.</p>
+</div><div class="quiz" data-answer="1">
+<p class="quiz-question">Что делает <code>openspec init</code> помимо создания папки <code>openspec/</code>?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Создаёт git-ветку под первый change и делает начальный коммит</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Кладёт файлы навыков и команд в директории выбранных инструментов</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Сканирует код и заполняет спеки описанием текущего поведения</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Init настраивает интеграцию с AI-инструментами — именно после этого в чате работают slash-команды. Git он не трогает, спеки не заполняет.</p>
+</div><h2>Практика</h2>
+<ol>
+<li>Поставь CLI и убедись, что <code>openspec --version</code> отвечает.</li>
+<li>Зайди в любой свой проект (лучше реальный, не учебный) и выполни <code>openspec init</code>.</li>
+<li>Открой ассистента, набери слэш и найди команды OpenSpec в подсказках. Не появились — вернись к уроку 2.</li>
+<li>Загляни в <code>openspec/</code> и в директорию своего инструмента: посмотри глазами, что там создано.</li>
+<li>Добавь <code>openspec/</code> в git — спеки и архив должны версионироваться вместе с кодом.</li>
+</ol>
+<h2>Что дальше</h2>
+<p>Всё готово. Следующий урок — первый настоящий change от начала до конца.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Минимальная версия Node?</summary><div>20.19.0.</div></details>
+<details class="recall-item"><summary>Как поставить OpenSpec неинтерактивно сразу для Claude Code и Cursor?</summary><div><code>openspec init --tools claude,cursor</code>.</div></details>
+<details class="recall-item"><summary>Какие шесть команд даёт профиль core?</summary><div>explore, propose, apply, update, sync, archive.</div></details>
+<details class="recall-item"><summary>Как включить расширенный набор команд?</summary><div><code>openspec config profile</code>, затем <code>openspec update</code> в проекте.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md">OpenSpec Docs — Installation</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0003-ustanovka-i-init">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0002-gde-nabirat-komandy.html"><span>Назад</span>Терминал или чат ассистента</a>
+  <a class="next" href="0004-pervyy-cikl.html"><span>Дальше</span>Первый change целиком</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

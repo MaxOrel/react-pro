@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зачем нужен OpenSpec — OpenSpec: практический курс</title>
+<meta name="description" content="AI-ассистент уверенно строит то, о чём ты его не просил. OpenSpec переносит договорённость на шаг раньше — в короткий письменный план.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0001-zachem-openspec">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 1. Модель в голове</p>
+  <h1>Зачем нужен OpenSpec</h1>
+  <p class="lede">AI-ассистент уверенно строит то, о чём ты его не просил. OpenSpec переносит договорённость на шаг раньше — в короткий письменный план.</p>
+  <p class="meta-line">Урок 1 из 16 · 7 минут</p>
+  <h2>Знакомая ситуация</h2>
+<p>Ты просишь ассистента «добавить тёмную тему». Он уверенно пишет 400 строк, и только тогда выясняется: переключатель есть, а системную тему он не учитывает; заодно переписан общий стиль кнопок, о чём разговора не было. Требования жили в переписке, ассистент достроил недосказанное по-своему, и расхождение всплыло там, где чинить его дорого.</p>
+<p>Проблема не в модели. Проблема в том, что <strong>договорённости нигде не записаны</strong>. Ассистент не умеет не знать: любой пробел он заполняет уверенной догадкой.</p>
+<p>OpenSpec решает ровно это. Он добавляет тонкий слой согласования: сначала вы с ассистентом фиксируете письменно, что должно получиться, ты это читаешь, и только потом появляется код.</p>
+<blockquote>
+<p>Вся идея в пяти словах: <strong>сначала договорились — потом строим спокойно.</strong></p>
+</blockquote>
+<h2>Пять идей, из которых состоит OpenSpec</h2>
+<p><strong>1. Спеки — это истина.</strong> Спека описывает, как система ведёт себя <strong>прямо сейчас</strong>. Живёт в <code>openspec/specs/</code>, разложена по доменам (<code>auth/</code>, <code>payments/</code>, <code>ui/</code>). Состоит из требований («система SHALL завершать сессию после 30 минут бездействия») и сценариев — конкретных примеров в формате GIVEN / WHEN / THEN.</p>
+<p><strong>2. Change — одна единица работы.</strong> Захотел добавить, изменить или убрать поведение — создаёшь change: папку в <code>openspec/changes/</code>, где лежит всё про эту работу. Один change — одна фича или один фикс.</p>
+<p><strong>3. Delta-спеки описывают изменение, а не весь мир.</strong> Внутри change ты не переписываешь спеку целиком. Ты пишешь дельту: вот это требование <code>ADDED</code>, вот это <code>MODIFIED</code>, вот это <code>REMOVED</code>. Именно этот приём делает OpenSpec пригодным для существующих проектов, а не только для новых.</p>
+<p><strong>4. Артефакты опираются друг на друга.</strong> Внутри change документы создаются в естественном порядке, каждый кормит следующий:</p>
+<pre><code class="language-text">proposal ──► specs ──► design ──► tasks ──► реализация
+ зачем        что        как       шаги       делаем
+</code></pre><p>Вернуться к любому из них можно в любой момент. Это подпорки, а не шлагбаумы.</p>
+<p><strong>5. Архивация возвращает change в истину.</strong> Работа закончена — ты архивируешь change. Его delta-спеки вливаются в главные спеки, а папка change уезжает в <code>changes/archive/</code> с датой. Теперь спеки описывают новую реальность, и можно браться за следующую задачу.</p>
+<h2>Картинка целиком</h2>
+<pre><code class="language-text">┌─────────────────────────────────────────────────────────────┐
+│                        openspec/                            │
+│                                                             │
+│   ┌─────────────────┐        ┌──────────────────────────┐   │
+│   │     specs/      │        │        changes/          │   │
+│   │                 │ ◄───── │                          │   │
+│   │ источник истины │ влить  │ по папке на каждый change│   │
+│   │ как всё         │  при   │ proposal · design ·      │   │
+│   │ работает сейчас │архивации│ tasks · delta-спеки     │   │
+│   └─────────────────┘        └──────────────────────────┘   │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+</code></pre><p>Две папки. <code>specs/</code> — что правда. <code>changes/</code> — что ты предлагаешь. Архивация переводит предложение в правду.</p>
+<h2>Цикл, который ты будешь гонять каждый день</h2>
+<pre><code class="language-text">/opsx:explore                  →  (по желанию) сначала подумать вместе с AI
+/opsx:propose add-dark-mode    →  AI пишет proposal, спеки, design, tasks
+       (ты читаешь план и правишь)
+/opsx:apply                    →  AI реализует, отмечая задачи
+/opsx:archive                  →  спеки обновлены, change убран в архив
+</code></pre><p>Четыре команды. Всё остальное в курсе — детали и оснастка вокруг них.</p>
+<h2>«Подпорки, а не шлагбаумы»</h2>
+<p>Эта фраза встречается в документации OpenSpec постоянно, и её стоит понять сразу.</p>
+<p>Классический процесс со спеками — водопад: сначала спланировали, потом <strong>разрешено</strong> реализовывать, вернуться назад больно. OpenSpec от этого отказывается. Порядок <code>proposal → specs → design → tasks</code> показывает, что становится <strong>возможным</strong> дальше, а не что ты <strong>обязан</strong> делать дальше.</p>
+<p>Понял в процессе реализации, что design неверен? Правишь <code>design.md</code> и работаешь дальше. Решил урезать объём? Правишь proposal. Ничего не блокируется.</p>
+<p>Сила подхода — честность: настоящая работа итеративна, и OpenSpec это признаёт. Плата — дисциплина: раз тебя никто не гонит вперёд, следить за тем, чтобы change не расползался, придётся самому.</p>
+<h2>Честный размен</h2>
+<p>OpenSpec добавляет шаг: короткий план до кода. Что ты получаешь взамен?</p>
+<ul>
+<li><strong>Неверный поворот ловится, пока он дешёвый.</strong> Исправить недопонимание в абзаце proposal — бесплатно. Исправить его после 400 строк — нет.</li>
+<li><strong>План и код лежат в одном репозитории.</strong> Через полгода спека объяснит и тебе, и новой сессии ассистента, почему система устроена именно так.</li>
+<li><strong>Change удобно ревьюить.</strong> Папка change — аккуратный пакет: прочитал proposal, пролистал дельты, глянул tasks. Никакой археологии по переписке.</li>
+<li><strong>Подходит существующим проектам.</strong> Дельты позволяют описать изменение в проекте на 50 000 строк, не документируя его целиком.</li>
+</ul>
+<p>И честная плата: для правки в одну строку вся эта церемония не окупается. Это нормально. OpenSpec задуман лёгким, но не бесплатным.</p>
+<div class="quiz" data-answer="1">
+<p class="quiz-question">Что из перечисленного лежит в <code>openspec/specs/</code>?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Предлагаемые изменения, которые ещё обсуждаются командой</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Описание поведения системы, каким оно является сейчас</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Список задач по реализации с отметками о готовности</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden><code>specs/</code> — источник истины: как система ведёт себя сегодня. Предложения живут в <code>changes/</code>, задачи — в <code>tasks.md</code> внутри change.</p>
+</div><div class="quiz" data-answer="0">
+<p class="quiz-question">Чем delta-спека полезнее полной спеки в существующем проекте?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Описывает только меняющееся поведение, а не всю систему</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Генерируется быстрее и занимает меньше места на диске</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Позволяет не согласовывать изменение с остальной командой</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Дельта описывает разницу, а не итог. Поэтому специфицировать изменение можно, не описав предварительно все 50 000 строк вокруг.</p>
+</div><h2>Что дальше</h2>
+<p>Прежде чем что-то ставить, разберёмся с вопросом, на котором спотыкаются почти все: где именно набираются команды OpenSpec.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Три вещи, которые делает архивация change?</summary><div>Вливает delta-спеки в главные спеки, переносит папку в <code>changes/archive/</code> с датой, освобождает список активных change.</div></details>
+<details class="recall-item"><summary>Что означает «подпорки, а не шлагбаумы»?</summary><div>Зависимости артефактов показывают, что стало возможным, а не что обязательно. Любой артефакт можно править в любой момент.</div></details>
+<details class="recall-item"><summary>Где живёт одна единица работы?</summary><div>В папке <code>openspec/changes/&lt;имя-change&gt;/</code> — вместе с proposal, design, tasks и delta-спеками.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/overview.md">OpenSpec Docs — Core Concepts at a Glance</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0001-zachem-openspec">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <span></span>
+  <a class="next" href="0002-gde-nabirat-komandy.html"><span>Дальше</span>Терминал или чат ассистента</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

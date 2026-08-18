@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Финиш: verify, sync, archive — OpenSpec: практический курс</title>
+<meta name="description" content="Работа сделана. Осталось проверить, что построено именно договорённое, влить дельты в спеки и убрать change в архив.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0011-finish-verify-sync-archive">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 3. Качество плана</p>
+  <h1>Финиш: verify, sync, archive</h1>
+  <p class="lede">Работа сделана. Осталось проверить, что построено именно договорённое, влить дельты в спеки и убрать change в архив.</p>
+  <p class="meta-line">Урок 11 из 16 · 8 минут</p>
+  <h2>Рекомендуемое завершение</h2>
+<pre><code class="language-text">/opsx:apply ──► /opsx:verify ──► /opsx:archive
+                    │                  │
+              сверяет код       предложит влить
+              с артефактами     дельты, если нужно
+</code></pre><p><code>/opsx:verify</code> — из расширенного набора команд (включается через <code>openspec config profile</code> + <code>openspec update</code>). Если его нет, второе ревью можно провести руками: перечитать дельту и посмотреть <code>git diff</code>.</p>
+<h2><code>/opsx:verify</code> — второе ревью</h2>
+<p>Проверяет реализацию против артефактов по трём измерениям:</p>
+<table>
+<thead>
+<tr>
+<th>Измерение</th>
+<th>Что проверяет</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Completeness</strong></td>
+<td>все задачи закрыты, все требования реализованы, сценарии покрыты</td>
+</tr>
+<tr>
+<td><strong>Correctness</strong></td>
+<td>реализация соответствует смыслу спеки, краевые случаи обработаны</td>
+</tr>
+<tr>
+<td><strong>Coherence</strong></td>
+<td>решения из design видны в коде, соглашения выдержаны</td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">Ты: /opsx:verify
+
+AI: Verifying add-dark-mode...
+
+    COMPLETENESS
+    ✓ All 8 tasks in tasks.md are checked
+    ✓ All requirements in specs have corresponding code
+    ⚠ Scenario &quot;System preference detection&quot; has no test coverage
+
+    CORRECTNESS
+    ✓ Implementation matches spec intent
+    ✓ Edge cases from scenarios are handled
+
+    COHERENCE
+    ✓ Design decisions reflected in code structure
+    ⚠ Design mentions &quot;CSS variables&quot; but implementation uses Tailwind classes
+
+    SUMMARY
+    Critical issues: 0
+    Warnings: 2
+    Ready to archive: Yes (with warnings)
+</code></pre><p>Находки помечаются как CRITICAL, WARNING или SUGGESTION. Архивацию verify <strong>не блокирует</strong> — он показывает расхождения, а решение остаётся за тобой.</p>
+<p>Заметь характер второго предупреждения: design говорит одно, код делает другое. Оба варианта починки законны — переписать код под design или обновить design под код. Главное не оставлять расхождение молчаливым.</p>
+<h2><code>/opsx:sync</code> — влить дельты заранее</h2>
+<p><strong>Необязательная команда.</strong> Она вливает delta-спеки change в главные спеки, не архивируя сам change.</p>
+<pre><code class="language-text">Ты: /opsx:sync
+
+AI: Syncing add-dark-mode delta specs...
+    Reading: openspec/changes/add-dark-mode/specs/ui/spec.md
+    Target:  openspec/specs/ui/spec.md
+
+    ✓ ADDED: Theme Selection requirement (2 scenarios)
+    ✓ openspec/specs/ui/spec.md updated
+
+    Change remains active. Run /opsx:archive when ready to complete.
+</code></pre><p>Когда это нужно вручную:</p>
+<table>
+<thead>
+<tr>
+<th>Ситуация</th>
+<th>Нужен sync?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Долгоживущий change, спеки нужны в главных уже сейчас</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Нескольким параллельным change нужна обновлённая база спек</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Хочется посмотреть результат слияния отдельно от архивации</td>
+<td>да</td>
+</tr>
+<tr>
+<td>Быстрый change, сразу идём в archive</td>
+<td>нет, архивация справится сама</td>
+</tr>
+</tbody></table>
+<p>Слияние умное, а не «скопировать поверх»: sync умеет добавить сценарий к существующему требованию, не задваивая его. Большинству пользователей вызывать sync руками не приходится вообще.</p>
+<h2><code>/opsx:archive</code> — закрыть change</h2>
+<pre><code class="language-text">Ты: /opsx:archive
+
+AI: Archiving add-dark-mode...
+
+    Artifact status:
+    ✓ proposal.md exists
+    ✓ specs/ exists
+    ✓ design.md exists
+    ✓ tasks.md exists (8/8 tasks complete)
+
+    Delta specs: Not yet synced
+    → Sync now? (recommended)
+
+Ты: Yes
+
+AI: ✓ Synced specs to openspec/specs/ui/spec.md
+    ✓ Moved to openspec/changes/archive/2026-06-22-add-dark-mode/
+    Change archived successfully.
+</code></pre><p>Что делает архивация по шагам: проверяет состояние артефактов; проверяет закрытие задач (предупреждает, но не блокирует); предлагает влить дельты, если это не сделано; переносит папку в <code>openspec/changes/archive/ГГГГ-ММ-ДД-&lt;имя&gt;/</code>; сохраняет все артефакты для истории.</p>
+<h2>То же самое из терминала</h2>
+<p>У архивации есть терминальный близнец — и он важен, когда команду запускает не человек:</p>
+<pre><code class="language-bash">openspec archive add-dark-mode          # интерактивно, с подтверждениями
+openspec archive add-dark-mode --yes    # без подтверждений: агенты, CI, скрипты
+openspec archive update-ci-config --skip-specs   # у change нет дельт для слияния
+</code></pre><blockquote>
+<p><strong>Ловушка.</strong> Архивация задаёт до трёх подтверждений. Если её запускает AI-агент, CI-джоба или любой процесс с закрытым stdin, отвечать на них некому: команда останавливается <strong>до того, как что-то тронуто</strong>, выходит с кодом 1 и печатает команду для повтора. Лечение — заранее передать <code>--yes</code> вместе с именем change (и сохранить остальные флаги, которые ты уже передавал: <code>--skip-specs</code> и <code>--no-validate</code> меняют смысл команды).</p>
+</blockquote>
+<h2>Проверка структуры: <code>openspec validate</code></h2>
+<p>Отдельная терминальная команда — она проверяет не смысл, а структуру:</p>
+<pre><code class="language-bash">openspec validate add-dark-mode    # один change
+openspec validate --all            # всё сразу
+openspec validate --all --strict   # строже, удобно для CI
+openspec validate --archived       # упасть, если в архиве есть незакрытые задачи
+</code></pre><p>Полезные детали:</p>
+<ul>
+<li>Валидация ловит change с нулём delta-спек — если это осознанный рефакторинг, поставь <code>skip_specs: true</code> в <code>.openspec.yaml</code>.</li>
+<li>Она же сверяет <code>MODIFIED</code>-требования с текущими главными спеками и предупреждает о потерянных сценариях.</li>
+<li><code>--archived</code> — отдельный режим для pre-commit хука: проверяет, что у всех заархивированных change отмечены все задачи.</li>
+</ul>
+<h2>Порядок для типичного change</h2>
+<pre><code class="language-text">1. /opsx:apply       довести задачи до конца
+2. /opsx:verify      (если включён) свериться с планом
+3. openspec validate проверить структуру
+4. /opsx:archive     влить дельты и убрать в архив
+5. git commit        план и код едут в историю вместе
+</code></pre><div class="quiz" data-answer="0">
+<p class="quiz-question">Verify нашёл 2 предупреждения. Можно ли архивировать change?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Да: verify показывает расхождения, но архивацию не блокирует</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Нет: сначала нужно устранить все найденные им предупреждения</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Нет: архивация сама откажется работать при наличии warning</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Решение остаётся за человеком. Verify — инструмент видимости, а не шлагбаум; блокирует архивацию только отсутствие возможности слить спеки.</p>
+</div><div class="quiz" data-answer="0">
+<p class="quiz-question">AI-агент запустил <code>openspec archive my-change</code> и получил ошибку с кодом 1. Причина?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Некому ответить на подтверждения: нужен флаг <code>--yes</code> в команде</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Не все задачи в <code>tasks.md</code> отмечены как выполненные к этому моменту</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Delta-спеки не были влиты заранее отдельной командой sync</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Архивация спрашивает подтверждения. При закрытом stdin она останавливается до любых изменений и печатает команду для повтора с <code>--yes</code>.</p>
+</div><h2>Практика</h2>
+<p>Закрой свой change по полному порядку. Обрати внимание на две вещи: что архивация написала про слияние спек и как после этого выглядит <code>openspec/specs/&lt;домен&gt;/spec.md</code> — там появилось твоё требование. Затем открой <code>git diff</code> и посмотри на изменение спеки и кода рядом: именно в таком виде change поедет в pull request.</p>
+<h2>Что дальше</h2>
+<p>Цикл закрыт полностью. Следующий модуль — про оснастку: терминальные команды на каждый день и настройка под свой проект.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Три измерения <code>/opsx:verify</code>?</summary><div>Completeness (всё ли сделано), Correctness (то ли сделано), Coherence (согласовано ли с design).</div></details>
+<details class="recall-item"><summary>Когда <code>/opsx:sync</code> нужен вручную?</summary><div>Долгоживущий change, параллельные change, желание посмотреть слияние отдельно. В обычном случае архивация предложит сама.</div></details>
+<details class="recall-item"><summary>Как архивировать из скрипта или агента?</summary><div><code>openspec archive &lt;имя&gt; --yes</code>, сохранив прочие нужные флаги.</div></details>
+<details class="recall-item"><summary>Что делает <code>openspec validate --archived</code>?</summary><div>Проверяет, что во всех заархивированных change отмечены все задачи. Удобно в pre-commit хуке.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/workflows.md">OpenSpec Docs — Workflows</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0011-finish-verify-sync-archive">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0010-pravki-i-iteracii.html"><span>Назад</span>Правки на ходу</a>
+  <a class="next" href="0012-cli-na-kazhdyy-den.html"><span>Дальше</span>CLI на каждый день</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

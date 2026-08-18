@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSpec: практический курс — Как пользоваться OpenSpec в своём проекте</title>
+<meta name="description" content="Как пользоваться OpenSpec в своём проекте">
+<link rel="stylesheet" href="assets/course.css">
+<script src="assets/progress.js" defer></script>
+<script src="assets/quiz.js" defer></script>
+</head>
+<body class="page-index">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="index.html#lessons">Уроки</a>
+    <a href="index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<div class="home"><div class="hero"><h1>OpenSpec: практический курс</h1>
+<p>Курс о том, как пользоваться OpenSpec в своём проекте. Не о том, как устроен npm-пакет, а о том, какие команды набирать, где именно их набирать, что читать в сгенерированном плане и как встроить всё это в обычную работу с git и pull request&#39;ами.</p>
+<p>После курса ты открываешь свой рабочий проект, ставишь OpenSpec и проводишь через него настоящую задачу — от расплывчатой идеи до архивации.</p>
+</div><h2>С чего начать</h2>
+<p>Читай подряд: уроки идут в том порядке, в котором знания понадобятся. Первые три дают модель и установку, следующие четыре — полный цикл работы, дальше идёт качество плана, настройка и реальная работа в команде.</p>
+<p>Если OpenSpec уже стоит и первый change ты уже провёл — переходи сразу к уроку 8 «Ревью плана за две минуты»: там начинается то, ради чего всё затевалось.</p>
+<p data-progress-counter class="meta-line"></p><h2>Уроки</h2>
+<div id="lessons" class="modules">
+<section class="module">
+  <h3>Модуль 1. Модель в голове</h3>
+  <ol class="lesson-list">
+    <li data-lesson="0001-zachem-openspec">
+      <a href="lessons/0001-zachem-openspec.html">
+        <span class="num">01</span>
+        <span class="body"><strong>Зачем нужен OpenSpec</strong>
+        <span class="hint">Проблема, которую он решает, и пять идей, на которых держится</span></span>
+      </a>
+    </li>
+    <li data-lesson="0002-gde-nabirat-komandy">
+      <a href="lessons/0002-gde-nabirat-komandy.html">
+        <span class="num">02</span>
+        <span class="body"><strong>Терминал или чат ассистента</strong>
+        <span class="hint">Главная ошибка новичка и почему в разных инструментах команды пишутся по-разному</span></span>
+      </a>
+    </li>
+    <li data-lesson="0003-ustanovka-i-init">
+      <a href="lessons/0003-ustanovka-i-init.html">
+        <span class="num">03</span>
+        <span class="body"><strong>Установка и <code>openspec init</code></strong>
+        <span class="hint">Поставить CLI, инициализировать проект, понять, что появилось на диске</span></span>
+      </a>
+    </li>
+  </ol>
+</section>
+<section class="module">
+  <h3>Модуль 2. Рабочий цикл</h3>
+  <ol class="lesson-list">
+    <li data-lesson="0004-pervyy-cikl">
+      <a href="lessons/0004-pervyy-cikl.html">
+        <span class="num">04</span>
+        <span class="body"><strong>Первый change целиком</strong>
+        <span class="hint">propose → ревью → apply → archive на одной небольшой задаче</span></span>
+      </a>
+    </li>
+    <li data-lesson="0005-explore">
+      <a href="lessons/0005-explore.html">
+        <span class="num">05</span>
+        <span class="body"><strong>Explore: думать до того, как строить</strong>
+        <span class="hint">Самая полезная привычка: разобраться в проблеме, пока ничего не создано</span></span>
+      </a>
+    </li>
+    <li data-lesson="0006-anatomiya-change">
+      <a href="lessons/0006-anatomiya-change.html">
+        <span class="num">06</span>
+        <span class="body"><strong>Что лежит внутри change</strong>
+        <span class="hint">proposal, спеки, design, tasks — что за что отвечает и что писать в каждом</span></span>
+      </a>
+    </li>
+    <li data-lesson="0007-delta-speki">
+      <a href="lessons/0007-delta-speki.html">
+        <span class="num">07</span>
+        <span class="body"><strong>Delta-спеки</strong>
+        <span class="hint">Главный приём OpenSpec: описывать разницу, а не всю систему целиком</span></span>
+      </a>
+    </li>
+  </ol>
+</section>
+<section class="module">
+  <h3>Модуль 3. Качество плана</h3>
+  <ol class="lesson-list">
+    <li data-lesson="0008-revyu-plana">
+      <a href="lessons/0008-revyu-plana.html">
+        <span class="num">08</span>
+        <span class="body"><strong>Ревью плана за две минуты</strong>
+        <span class="hint">Три вопроса к трём файлам — и неверный поворот пойман, пока он бесплатный</span></span>
+      </a>
+    </li>
+    <li data-lesson="0009-horoshie-trebovaniya">
+      <a href="lessons/0009-horoshie-trebovaniya.html">
+        <span class="num">09</span>
+        <span class="body"><strong>Хорошие требования и сценарии</strong>
+        <span class="hint">SHALL, MUST, SHOULD, GIVEN/WHEN/THEN и правильный размер change</span></span>
+      </a>
+    </li>
+    <li data-lesson="0010-pravki-i-iteracii">
+      <a href="lessons/0010-pravki-i-iteracii.html">
+        <span class="num">10</span>
+        <span class="body"><strong>Правки на ходу</strong>
+        <span class="hint">Как менять план после старта, что делает <code>/opsx:update</code> и когда нужен новый change</span></span>
+      </a>
+    </li>
+    <li data-lesson="0011-finish-verify-sync-archive">
+      <a href="lessons/0011-finish-verify-sync-archive.html">
+        <span class="num">11</span>
+        <span class="body"><strong>Финиш: verify, sync, archive</strong>
+        <span class="hint">Как правильно закрыть change и что при этом происходит со спеками</span></span>
+      </a>
+    </li>
+  </ol>
+</section>
+<section class="module">
+  <h3>Модуль 4. Оснастка</h3>
+  <ol class="lesson-list">
+    <li data-lesson="0012-cli-na-kazhdyy-den">
+      <a href="lessons/0012-cli-na-kazhdyy-den.html">
+        <span class="num">12</span>
+        <span class="body"><strong>CLI на каждый день</strong>
+        <span class="hint">list, show, status, validate, view и профили команд</span></span>
+      </a>
+    </li>
+    <li data-lesson="0013-nastroyka-proekta">
+      <a href="lessons/0013-nastroyka-proekta.html">
+        <span class="num">13</span>
+        <span class="body"><strong>Настройка под свой проект</strong>
+        <span class="hint">config.yaml, контекст стека, правила по артефактам, русский язык и свои схемы</span></span>
+      </a>
+    </li>
+  </ol>
+</section>
+<section class="module">
+  <h3>Модуль 5. Реальная работа</h3>
+  <ol class="lesson-list">
+    <li data-lesson="0014-brownfield">
+      <a href="lessons/0014-brownfield.html">
+        <span class="num">14</span>
+        <span class="body"><strong>Внедрение в legacy-проект</strong>
+        <span class="hint">Как начать на 80 000 строк чужого кода, не описав их предварительно</span></span>
+      </a>
+    </li>
+    <li data-lesson="0015-komanda">
+      <a href="lessons/0015-komanda.html">
+        <span class="num">15</span>
+        <span class="body"><strong>Работа в команде</strong>
+        <span class="hint">Change как ветка и pull request, ревью спеки до ревью кода, когда архивировать</span></span>
+      </a>
+    </li>
+    <li data-lesson="0016-kogda-slomalos">
+      <a href="lessons/0016-kogda-slomalos.html">
+        <span class="num">16</span>
+        <span class="body"><strong>Когда что-то пошло не так</strong>
+        <span class="hint">Разбор реальных сбоев, привычки хорошего использования и куда идти дальше</span></span>
+      </a>
+    </li>
+  </ol>
+</section>
+</div><h2>Справочники</h2>
+<p>Сжатая выжимка из уроков — то, к чему возвращаются, а не то, что читают один раз. Каждая страница рассчитана на печать.</p>
+<ul id="reference" class="reference-list">
+<li><a href="reference/01-glossariy.html"><strong>Глоссарий</strong>
+  <span class="hint">Все термины OpenSpec на одной странице, с русскими пояснениями</span></a></li>
+<li><a href="reference/02-komandy.html"><strong>Шпаргалка: все команды</strong>
+  <span class="hint">Slash-команды чата и команды CLI с флагами — одной страницей</span></a></li>
+<li><a href="reference/03-format-spek.html"><strong>Формат спек и дельт</strong>
+  <span class="hint">Синтаксис spec.md, секции дельт и что происходит при архивации</span></a></li>
+<li><a href="reference/04-chekhlisty.html"><strong>Чеклисты: ревью и качество</strong>
+  <span class="hint">Двухминутный проход по плану, качество спек, размер change</span></a></li>
+<li><a href="reference/05-diagnostika.html"><strong>Диагностика: симптом → починка</strong>
+  <span class="hint">Реальные сбои и что делать по каждому</span></a></li>
+</ul><h2>Термины</h2>
+<p>Курс на русском, но термины OpenSpec оставлены в оригинале: change, spec, delta, proposal, design, tasks, archive, artifact, schema. Причина простая — так они выглядят в документации, в именах файлов и в выводе CLI. Переведи их — и перестанешь узнавать в реальном проекте.</p>
+<h2>Первоисточник</h2>
+<p>Курс собран по официальной документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (CLI версии 1.9.0). Если курс и документация разойдутся — права документация: ссылка на нужный раздел есть в конце каждого урока.</p>
+</div>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

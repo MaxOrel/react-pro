@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анатомия change и его артефактов — OpenSpec: практический курс</title>
+<meta name="description" content="Change — это папка с четырьмя документами. Разберём, зачем каждый и что в нём не должно оказаться.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0006-anatomiya-change">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 2. Рабочий цикл</p>
+  <h1>Анатомия change и его артефактов</h1>
+  <p class="lede">Change — это папка с четырьмя документами. Разберём, зачем каждый и что в нём не должно оказаться.</p>
+  <p class="meta-line">Урок 6 из 16 · 8 минут</p>
+  <h2>Что лежит в папке</h2>
+<pre><code class="language-text">openspec/changes/add-dark-mode/
+├── proposal.md           # зачем и что
+├── design.md             # как (технический подход)
+├── tasks.md              # чеклист реализации
+├── .openspec.yaml        # метаданные change (необязательно)
+└── specs/                # delta-спеки
+    └── ui/
+        └── spec.md       # что меняется в ui/spec.md
+</code></pre><p>Change самодостаточен. В нём лежат артефакты (документы, фиксирующие намерение, подход и задачи), delta-спеки (что добавляется, меняется, убирается) и, при необходимости, метаданные.</p>
+<p>Почему папка, а не файл? Три причины. Всё про одну задачу лежит в одном месте. Несколько change живут параллельно и не мешают друг другу. После архивации папка целиком уезжает в историю — вместе с объяснением, зачем всё это делалось.</p>
+<h2>Порядок артефактов</h2>
+<pre><code class="language-text">proposal ──────► specs ──────► design ──────► tasks ──────► реализация
+    │               │             │              │
+  зачем            что           как           шаги
+ + объём        меняется       подход       что делать
+</code></pre><p>Каждый артефакт даёт контекст следующему. Формально зависимости такие: <code>proposal</code> не требует ничего; <code>specs</code> и <code>design</code> требуют <code>proposal</code>; <code>tasks</code> требует и <code>specs</code>, и <code>design</code>. Отсюда вывод: <code>tasks</code> появляется последним не по традиции, а потому что раньше просто не из чего сделать вменяемый список задач.</p>
+<p>И это по-прежнему подпорки, а не шлагбаумы. Порядок показывает, что стало <strong>возможно</strong>, а не что <strong>обязательно</strong>.</p>
+<h2>proposal.md — зачем и что</h2>
+<p>Фиксирует намерение, объём и подход крупными мазками.</p>
+<pre><code class="language-markdown"># Proposal: Add Dark Mode
+
+## Intent
+Users have requested a dark mode option to reduce eye strain
+during nighttime usage and match system preferences.
+
+## Scope
+In scope:
+- Theme toggle in settings
+- System preference detection
+- Persist preference in localStorage
+
+Out of scope:
+- Custom color themes (future work)
+- Per-page theme overrides
+
+## Approach
+Use CSS custom properties for theming with a React context
+for state management.
+</code></pre><p>Обрати внимание на «Out of scope». Раздел «чего мы не делаем» на практике полезнее раздела «что делаем»: именно он останавливает расползание задачи и не даёт ассистенту прихватить соседний модуль «раз уж мы здесь».</p>
+<p><strong>Когда править proposal:</strong> изменился объём (сузился или расширился); прояснилось намерение; принципиально поменялся подход.</p>
+<h2>specs/ — что меняется в поведении</h2>
+<p>Delta-спеки: требования и сценарии, размеченные как <code>ADDED</code>, <code>MODIFIED</code>, <code>REMOVED</code>. Это главный артефакт с точки зрения ревью, и ему целиком посвящён следующий урок.</p>
+<p>Единственное, что важно помнить прямо сейчас: спека описывает <strong>наблюдаемое поведение</strong>, а не устройство кода. Имена классов, выбор библиотеки, порядок вызовов — не сюда.</p>
+<h2>design.md — как</h2>
+<p>Технический подход и архитектурные решения.</p>
+<pre><code class="language-markdown"># Design: Add Dark Mode
+
+## Technical Approach
+Theme state managed via React Context to avoid prop drilling.
+CSS custom properties enable runtime switching without class toggling.
+
+## Architecture Decisions
+
+### Decision: Context over Redux
+Using React Context for theme state because:
+- Simple binary state (light/dark)
+- No complex state transitions
+- Avoids adding Redux dependency
+
+### Decision: CSS Custom Properties
+Using CSS variables instead of CSS-in-JS because:
+- Works with existing stylesheet
+- No runtime overhead
+- Browser-native solution
+
+## File Changes
+- `src/contexts/ThemeContext.tsx` (new)
+- `src/components/ThemeToggle.tsx` (new)
+- `src/styles/globals.css` (modified)
+</code></pre><p>Ценность design не в описании «что будет сделано», а в зафиксированных <strong>решениях с обоснованием</strong>. Через полгода вопрос будет не «что вы сделали» (это видно в коде), а «почему не Redux» — и ответ должен лежать здесь.</p>
+<p>Для простой задачи design может быть коротким или отсутствовать. Для правки в одну строку он не нужен.</p>
+<p><strong>Когда править design:</strong> реализация показала, что подход не работает; нашлось решение лучше; изменились ограничения или зависимости.</p>
+<h2>tasks.md — шаги</h2>
+<p>Чеклист с чекбоксами, по которому идёт <code>/opsx:apply</code>.</p>
+<pre><code class="language-markdown"># Tasks
+
+## 1. Theme Infrastructure
+- [ ] 1.1 Create ThemeContext with light/dark state
+- [ ] 1.2 Add CSS custom properties for colors
+- [ ] 1.3 Implement localStorage persistence
+- [ ] 1.4 Add system preference detection
+
+## 2. UI Components
+- [ ] 2.1 Create ThemeToggle component
+- [ ] 2.2 Add toggle to settings page
+
+## 3. Styling
+- [ ] 3.1 Define dark theme color palette
+- [ ] 3.2 Test contrast ratios for accessibility
+</code></pre><p>Хорошие задачи: сгруппированы по смыслу под заголовками, пронумерованы иерархически (1.1, 1.2), достаточно мелкие, чтобы каждую можно было закрыть за один заход.</p>
+<p><code>tasks.md</code> — живой список, а не подписанный договор. По ходу работы можно добавлять найденные задачи, убирать лишние, менять порядок. Ассистент отмечает выполненное сам и при возврате продолжает с первой неотмеченной.</p>
+<h2>.openspec.yaml — метаданные</h2>
+<p>Необязательный файл в папке change. Пригодится в трёх случаях:</p>
+<pre><code class="language-yaml">schema: spec-driven          # какой workflow использует этот change
+skip_specs: true             # у change намеренно нет delta-спек
+retire_capabilities: true    # разрешить удаление файла спеки, если убрано последнее требование
+</code></pre><p><code>skip_specs: true</code> — важная деталь для чистых рефакторингов: поведение не меняется, значит и спекам меняться нечего. Без этой пометки <code>openspec validate</code> забракует change с нулём дельт (и правильно сделает — чаще всего это забытая спека). С пометкой всё проходит, а <code>openspec status</code> честно показывает стадию specs как пропущенную.</p>
+<h2>Как это выглядит для схемы</h2>
+<p>Набор артефактов и их зависимости задаются <strong>схемой</strong>. По умолчанию используется <code>spec-driven</code>:</p>
+<pre><code class="language-text">                    proposal
+                       │
+         ┌─────────────┴─────────────┐
+         ▼                           ▼
+      specs                       design
+         │                           │
+         └─────────────┬─────────────┘
+                       ▼
+                     tasks
+</code></pre><p>Схему можно форкнуть и переделать под свой процесс — об этом урок 13. Пока достаточно знать, что порядок артефактов не зашит в программу намертво: это конфигурация.</p>
+<div class="quiz" data-answer="1">
+<p class="quiz-question">Куда записать решение «используем React Context вместо Redux, потому что состояние простое»?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">В proposal.md, в раздел с описанием объёма работы</button></li>
+<li><button type="button" class="quiz-option" data-index="1">В design.md, в раздел архитектурных решений</button></li>
+<li><button type="button" class="quiz-option" data-index="2">В spec.md, рядом с требованием о переключении темы</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Спека описывает наблюдаемое поведение, proposal — намерение и объём. Технические решения с обоснованием живут в design.</p>
+</div><div class="quiz" data-answer="0">
+<p class="quiz-question">Зачем в change нужен <code>skip_specs: true</code>?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Чтобы валидация приняла change, у которого намеренно нет дельт</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Чтобы пропустить архивацию спек и ускорить завершение работы</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Чтобы ассистент не читал существующие спеки при генерации задач</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Так помечают чистый рефакторинг или правку инструментов: поведение не меняется, дельт нет. Без пометки валидация справедливо ругается на забытые спеки.</p>
+</div><h2>Практика</h2>
+<p>Открой change, который ты создал в уроке 4, и пройди по файлам с вопросом «что здесь лишнее, а чего не хватает»:</p>
+<ul>
+<li>Есть ли в proposal раздел «чего мы не делаем»? Если нет — допиши, даже одной строкой.</li>
+<li>Не просочились ли в спеку имена классов и библиотек? Если да — перенеси в design.</li>
+<li>Есть ли в design хоть одно решение с объяснением «почему так, а не иначе»?</li>
+<li>Можно ли закрыть каждую задачу из tasks за один заход?</li>
+</ul>
+<h2>Что дальше</h2>
+<p>Самый важный артефакт мы пока обошли стороной. Следующий урок — про delta-спеки: <code>ADDED</code>, <code>MODIFIED</code>, <code>REMOVED</code> и что происходит с ними при архивации.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Какие артефакты требует <code>tasks</code> в схеме spec-driven?</summary><div>И <code>specs</code>, и <code>design</code>. Поэтому список задач появляется последним.</div></details>
+<details class="recall-item"><summary>Что писать в разделе Out of scope?</summary><div>То, что сознательно не делается в этом change. Именно этот раздел не даёт задаче расползтись.</div></details>
+<details class="recall-item"><summary>Чем ценен design через полгода?</summary><div>Зафиксированными решениями с обоснованием: код показывает «что сделали», design объясняет «почему именно так».</div></details>
+<details class="recall-item"><summary>Что означает <code>skip_specs: true</code>?</summary><div>У change намеренно нет delta-спек (например, чистый рефакторинг), и валидация не должна на это ругаться.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md">OpenSpec Docs — Concepts</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0006-anatomiya-change">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0005-explore.html"><span>Назад</span>Explore: думать до того, как строить</a>
+  <a class="next" href="0007-delta-speki.html"><span>Дальше</span>Delta-спеки</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

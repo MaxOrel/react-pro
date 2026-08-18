@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Формат спек и дельт — OpenSpec: практический курс</title>
+<meta name="description" content="Шаблоны, которые можно копировать. Плюс правила, нарушение которых ловит валидация.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-reference">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="reference" data-reference="03-format-spek">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Справочник</p>
+  <h1>Формат спек и дельт</h1>
+  <p class="lede">Шаблоны, которые можно копировать. Плюс правила, нарушение которых ловит валидация.</p>
+  <h2>Главная спека</h2>
+<p>Живёт в <code>openspec/specs/&lt;домен&gt;/spec.md</code>.</p>
+<pre><code class="language-markdown"># Auth Specification
+
+## Purpose
+Authentication and session management for the application.
+
+## Requirements
+
+### Requirement: User Authentication
+The system SHALL issue a JWT token upon successful login.
+
+#### Scenario: Valid credentials
+- GIVEN a user with valid credentials
+- WHEN the user submits login form
+- THEN a JWT token is returned
+- AND the user is redirected to dashboard
+
+#### Scenario: Invalid credentials
+- GIVEN invalid credentials
+- WHEN the user submits login form
+- THEN an error message is displayed
+- AND no token is issued
+
+### Requirement: Session Expiration
+The system MUST expire sessions after 30 minutes of inactivity.
+
+#### Scenario: Idle timeout
+- GIVEN an authenticated session
+- WHEN 30 minutes pass without activity
+- THEN the session is invalidated
+</code></pre><table>
+<thead>
+<tr>
+<th>Элемент</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>## Purpose</code></td>
+<td>Зачем нужен этот домен, одно-два предложения</td>
+</tr>
+<tr>
+<td><code>### Requirement:</code></td>
+<td>Одно конкретное поведение системы</td>
+</tr>
+<tr>
+<td><code>#### Scenario:</code></td>
+<td>Проверяемый пример этого поведения</td>
+</tr>
+<tr>
+<td>SHALL / MUST / SHOULD / MAY</td>
+<td>Строгость требования по RFC 2119</td>
+</tr>
+</tbody></table>
+<h2>Delta-спека</h2>
+<p>Живёт в <code>openspec/changes/&lt;имя-change&gt;/specs/&lt;домен&gt;/spec.md</code>. Путь внутри <code>specs/</code> повторяет путь главной спеки.</p>
+<pre><code class="language-markdown"># Delta for Auth
+
+## ADDED Requirements
+
+### Requirement: Two-Factor Authentication
+The system MUST support TOTP-based two-factor authentication.
+
+#### Scenario: 2FA enrollment
+- GIVEN a user without 2FA enabled
+- WHEN the user enables 2FA in settings
+- THEN a QR code is displayed for authenticator app setup
+
+## MODIFIED Requirements
+
+### Requirement: Session Expiration
+The system MUST expire sessions after 15 minutes of inactivity.
+(Previously: 30 minutes)
+
+#### Scenario: Idle timeout
+- GIVEN an authenticated session
+- WHEN 15 minutes pass without activity
+- THEN the session is invalidated
+
+## REMOVED Requirements
+
+### Requirement: Remember Me
+(Deprecated in favor of 2FA.)
+</code></pre><h2>Что делает архивация</h2>
+<table>
+<thead>
+<tr>
+<th>Секция</th>
+<th>Смысл</th>
+<th>Результат архивации</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>## ADDED Requirements</code></td>
+<td>новое поведение</td>
+<td>дописывается в главную спеку</td>
+</tr>
+<tr>
+<td><code>## MODIFIED Requirements</code></td>
+<td>изменение существующего</td>
+<td>заменяет требование целиком</td>
+</tr>
+<tr>
+<td><code>## REMOVED Requirements</code></td>
+<td>поведение уходит</td>
+<td>удаляется из главной спеки</td>
+</tr>
+<tr>
+<td><code>## Purpose</code></td>
+<td>назначение нового домена</td>
+<td>становится Purpose создаваемой спеки; у существующей игнорируется</td>
+</tr>
+</tbody></table>
+<h2>Правила, которые ловит валидация</h2>
+<p><strong><code>MODIFIED</code> несёт все уцелевшие сценарии.</strong> Требование заменяется блоком целиком. Пропущенный сценарий исчезнет из спеки, поэтому валидация говорит:</p>
+<pre><code class="language-text">MODIFIED &quot;&lt;requirement&gt;&quot; omits scenario(s) the current spec still has: &quot;&lt;scenario&gt;&quot;
+</code></pre><p>Починка: скопировать названные сценарии из <code>openspec/specs/&lt;домен&gt;/spec.md</code> в дельту.</p>
+<p><strong>Change без дельт не проходит валидацию</strong> — если только он не объявил это намеренно:</p>
+<pre><code class="language-yaml"># openspec/changes/&lt;имя&gt;/.openspec.yaml
+schema: spec-driven
+skip_specs: true
+</code></pre><p>Это для чистых рефакторингов, правок инструментов и документации: поведение не меняется — спекам меняться нечего. Пометка и наличие файлов дельт считаются конфликтом, так что забытая пометка не залежится.</p>
+<p><strong>Удаление последнего требования домена требует разрешения:</strong></p>
+<pre><code class="language-yaml">schema: spec-driven
+retire_capabilities: true
+</code></pre><p>Без него архивация остановится: это единственный её шаг, удаляющий файл спеки.</p>
+<p><strong>Новый домен начинают с <code>## Purpose</code>.</strong> Иначе в созданной спеке появится заглушка <code>TBD</code>.</p>
+<h2>Файл метаданных change</h2>
+<p><code>openspec/changes/&lt;имя&gt;/.openspec.yaml</code> — необязателен:</p>
+<pre><code class="language-yaml">schema: spec-driven          # какой workflow использует change
+skip_specs: true             # дельт нет намеренно
+retire_capabilities: true    # разрешить удаление файла спеки
+</code></pre><h2>Прочие артефакты: заготовки</h2>
+<p><strong>proposal.md</strong></p>
+<pre><code class="language-markdown"># Proposal: &lt;название&gt;
+
+## Intent
+Зачем это нужно: проблема, а не решение.
+
+## Scope
+In scope:
+- ...
+
+Out of scope:
+- ...
+
+## Approach
+Подход крупными мазками.
+</code></pre><p><strong>design.md</strong></p>
+<pre><code class="language-markdown"># Design: &lt;название&gt;
+
+## Technical Approach
+Как реализуем.
+
+## Architecture Decisions
+
+### Decision: &lt;решение&gt;
+Почему именно так:
+- аргумент
+- аргумент
+
+## File Changes
+- `path/to/file.ts` (new | modified)
+</code></pre><p><strong>tasks.md</strong></p>
+<pre><code class="language-markdown"># Tasks
+
+## 1. &lt;группа&gt;
+- [ ] 1.1 &lt;задача&gt;
+- [ ] 1.2 &lt;задача&gt;
+
+## 2. &lt;группа&gt;
+- [ ] 2.1 &lt;задача&gt;
+</code></pre><h2>Имена change</h2>
+<p>Строчный kebab-case: буквы, цифры, одиночные дефисы. Нельзя: пробелы, подчёркивания, заглавные, двойные дефисы, дефисы по краям. Ведущая цифра разрешена — <code>100-add-feature</code>.</p>
+<pre><code class="language-text">Хорошо:                      Плохо:
+add-dark-mode                feature-1
+fix-login-redirect           update
+optimize-product-query       changes
+implement-2fa                wip
+</code></pre>
+  <p class="print-hint">Эта страница рассчитана на печать: Ctrl/Cmd + P — и она ложится на лист без лишнего.</p>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

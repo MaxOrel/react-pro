@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шпаргалка: все команды — OpenSpec: практический курс</title>
+<meta name="description" content="Слева — что набрать, справа — что произойдёт. Slash-команды идут в чат ассистента, `openspec ...` — в терминал.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-reference">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="reference" data-reference="02-komandy">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Справочник</p>
+  <h1>Шпаргалка: все команды</h1>
+  <p class="lede">Слева — что набрать, справа — что произойдёт. Slash-команды идут в чат ассистента, <code>openspec ...</code> — в терминал.</p>
+  <h2>Правило первое</h2>
+<pre><code class="language-text">openspec ...     →  ТЕРМИНАЛ
+/opsx:...        →  ЧАТ AI-АССИСТЕНТА
+</code></pre><p>Форма записи slash-команды зависит от инструмента: <code>/opsx:propose</code> (Claude Code, Gemini CLI, Crush), <code>/opsx-propose</code> (Cursor, Copilot IDE, Devin Desktop, Trae), <code>@opsx-propose</code> (Amazon Q), <code>/openspec-propose</code> (CodeArts, ForgeCode, Hermes, Mistral Vibe, общий <code>.agents</code>), <code>/skill:openspec-propose</code> (Kimi Code), <code>$openspec-propose</code> (Codex).</p>
+<h2>Slash-команды: профиль core</h2>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/opsx:explore [тема]</code></td>
+<td>Разговор-исследование: читает код, сравнивает варианты. Ничего не создаёт</td>
+</tr>
+<tr>
+<td><code>/opsx:propose [имя-или-описание]</code></td>
+<td>Создаёт change и все планирующие артефакты за один шаг</td>
+</tr>
+<tr>
+<td><code>/opsx:apply [имя]</code></td>
+<td>Идёт по <code>tasks.md</code>, пишет код, отмечает выполненное</td>
+</tr>
+<tr>
+<td><code>/opsx:update [имя]</code></td>
+<td>Правит существующие планирующие артефакты, сохраняя их согласованность. Код не трогает</td>
+</tr>
+<tr>
+<td><code>/opsx:sync [имя]</code></td>
+<td>Вливает delta-спеки в главные спеки, не архивируя change</td>
+</tr>
+<tr>
+<td><code>/opsx:archive [имя]</code></td>
+<td>Завершает change: слияние спек + перенос в архив</td>
+</tr>
+</tbody></table>
+<h2>Slash-команды: расширенный набор</h2>
+<p>Включается: <code>openspec config profile</code>, затем <code>openspec update</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/opsx:new [имя] [--schema &lt;имя&gt;]</code></td>
+<td>Создаёт пустой каркас change</td>
+</tr>
+<tr>
+<td><code>/opsx:continue [имя]</code></td>
+<td>Создаёт следующий доступный артефакт, по одному</td>
+</tr>
+<tr>
+<td><code>/opsx:ff [имя]</code></td>
+<td>Создаёт все планирующие артефакты сразу</td>
+</tr>
+<tr>
+<td><code>/opsx:verify [имя]</code></td>
+<td>Сверяет реализацию с артефактами: completeness, correctness, coherence</td>
+</tr>
+<tr>
+<td><code>/opsx:bulk-archive [имена...]</code></td>
+<td>Архивирует несколько change, разрешая конфликты спек</td>
+</tr>
+<tr>
+<td><code>/opsx:onboard</code></td>
+<td>Обучающий проход по полному циклу на твоём коде (15–30 минут)</td>
+</tr>
+</tbody></table>
+<h2>Типовые маршруты</h2>
+<pre><code class="language-text">Знаю, что делать:        /opsx:propose → /opsx:apply → /opsx:archive
+Не знаю, что делать:     /opsx:explore → /opsx:propose → /opsx:apply → /opsx:archive
+Хочу мелкий шаг:         /opsx:new → /opsx:continue → ... → /opsx:apply → /opsx:verify → /opsx:archive
+План изменился:          /opsx:update → /opsx:apply
+Накопилось готовое:      /opsx:bulk-archive
+</code></pre><h2>CLI: настройка</h2>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openspec init [путь]</code></td>
+<td>Инициализирует проект, настраивает AI-инструменты</td>
+</tr>
+<tr>
+<td><code>openspec init --tools claude,cursor</code></td>
+<td>То же неинтерактивно (<code>all</code> / <code>none</code> тоже принимаются)</td>
+</tr>
+<tr>
+<td><code>openspec init --profile core|custom</code></td>
+<td>Переопределить профиль для этого запуска</td>
+</tr>
+<tr>
+<td><code>openspec init --force</code></td>
+<td>Молча убрать файлы от старых версий</td>
+</tr>
+<tr>
+<td><code>openspec update [путь]</code></td>
+<td>Перегенерировать файлы навыков и команд под текущий профиль</td>
+</tr>
+<tr>
+<td><code>openspec update --force</code></td>
+<td>Перезаписать, даже если файлы считаются актуальными</td>
+</tr>
+</tbody></table>
+<h2>CLI: просмотр</h2>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openspec list</code></td>
+<td>Активные change</td>
+</tr>
+<tr>
+<td><code>openspec list --specs</code></td>
+<td>Спеки вместо change</td>
+</tr>
+<tr>
+<td><code>openspec list --sort name</code></td>
+<td>Сортировка по имени вместо давности</td>
+</tr>
+<tr>
+<td><code>openspec show &lt;имя&gt;</code></td>
+<td>Подробности change или спеки</td>
+</tr>
+<tr>
+<td><code>openspec show &lt;имя&gt; --type spec</code></td>
+<td>Уточнить тип, если имя неоднозначно</td>
+</tr>
+<tr>
+<td><code>openspec show &lt;имя&gt; --json</code></td>
+<td>Машинно-читаемый вывод</td>
+</tr>
+<tr>
+<td><code>openspec view</code></td>
+<td>Интерактивный дашборд в терминале</td>
+</tr>
+</tbody></table>
+<h2>CLI: проверка и состояние</h2>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openspec validate &lt;имя&gt;</code></td>
+<td>Проверить структуру одного change или спеки</td>
+</tr>
+<tr>
+<td><code>openspec validate --all</code></td>
+<td>Проверить всё</td>
+</tr>
+<tr>
+<td><code>openspec validate --all --strict</code></td>
+<td>Строгий режим (для CI)</td>
+</tr>
+<tr>
+<td><code>openspec validate --archived</code></td>
+<td>Упасть, если в архиве есть незакрытые задачи</td>
+</tr>
+<tr>
+<td><code>openspec status --change &lt;имя&gt;</code></td>
+<td>Состояние артефактов: готово / доступно / заблокировано</td>
+</tr>
+<tr>
+<td><code>openspec status --change &lt;имя&gt; --json</code></td>
+<td>То же для скриптов и агентов</td>
+</tr>
+<tr>
+<td><code>openspec instructions &lt;артефакт&gt; --change &lt;имя&gt;</code></td>
+<td>Инструкции и контекст для создания артефакта</td>
+</tr>
+<tr>
+<td><code>openspec doctor</code></td>
+<td>Здоровье корня OpenSpec и ссылок на stores</td>
+</tr>
+</tbody></table>
+<h2>CLI: жизненный цикл</h2>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openspec new change &lt;имя&gt;</code></td>
+<td>Создать папку change из терминала</td>
+</tr>
+<tr>
+<td><code>openspec new change &lt;имя&gt; --schema &lt;имя&gt;</code></td>
+<td>С конкретной схемой</td>
+</tr>
+<tr>
+<td><code>openspec archive &lt;имя&gt;</code></td>
+<td>Заархивировать интерактивно</td>
+</tr>
+<tr>
+<td><code>openspec archive &lt;имя&gt; --yes</code></td>
+<td>Без подтверждений: агенты, CI, скрипты</td>
+</tr>
+<tr>
+<td><code>openspec archive &lt;имя&gt; --skip-specs</code></td>
+<td>Пропустить работу со спеками в этом запуске</td>
+</tr>
+<tr>
+<td><code>openspec archive &lt;имя&gt; --no-validate</code></td>
+<td>Без валидации (потребует подтверждения)</td>
+</tr>
+</tbody></table>
+<h2>CLI: схемы и конфигурация</h2>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openspec schemas</code></td>
+<td>Список доступных схем и их потоков артефактов</td>
+</tr>
+<tr>
+<td><code>openspec schema fork spec-driven my-workflow</code></td>
+<td>Скопировать схему в проект для правки</td>
+</tr>
+<tr>
+<td><code>openspec schema init &lt;имя&gt; --artifacts &quot;proposal,tasks&quot;</code></td>
+<td>Создать схему с нуля</td>
+</tr>
+<tr>
+<td><code>openspec schema validate &lt;имя&gt;</code></td>
+<td>Проверить синтаксис, шаблоны, отсутствие циклов</td>
+</tr>
+<tr>
+<td><code>openspec schema which &lt;имя&gt;</code></td>
+<td>Откуда резолвится схема (проект / пользователь / пакет)</td>
+</tr>
+<tr>
+<td><code>openspec templates --schema &lt;имя&gt;</code></td>
+<td>Пути к шаблонам артефактов</td>
+</tr>
+<tr>
+<td><code>openspec config list</code></td>
+<td>Все глобальные настройки</td>
+</tr>
+<tr>
+<td><code>openspec config profile</code></td>
+<td>Мастер выбора профиля и набора workflow</td>
+</tr>
+<tr>
+<td><code>openspec config edit</code></td>
+<td>Открыть конфигурацию в <code>$EDITOR</code></td>
+</tr>
+<tr>
+<td><code>openspec config set telemetry.enabled false</code></td>
+<td>Отключить сбор анонимной статистики</td>
+</tr>
+</tbody></table>
+<h2>CLI: stores (beta)</h2>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openspec store setup &lt;id&gt; --path &lt;путь&gt;</code></td>
+<td>Создать и зарегистрировать локальный store</td>
+</tr>
+<tr>
+<td><code>openspec store register &lt;путь&gt; --id &lt;id&gt;</code></td>
+<td>Зарегистрировать существующий store</td>
+</tr>
+<tr>
+<td><code>openspec store list</code></td>
+<td>Зарегистрированные stores</td>
+</tr>
+<tr>
+<td><code>openspec store doctor [id]</code></td>
+<td>Диагностика регистрации и метаданных</td>
+</tr>
+<tr>
+<td><code>openspec context</code></td>
+<td>Собрать рабочий контекст: корень + связанные stores</td>
+</tr>
+<tr>
+<td><code>openspec workset create [имя] --member &lt;путь&gt;</code></td>
+<td>Личный набор папок, открываемых вместе</td>
+</tr>
+</tbody></table>
+<h2>Переменные окружения</h2>
+<table>
+<thead>
+<tr>
+<th>Переменная</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>OPENSPEC_TELEMETRY=0</code></td>
+<td>Отключить телеметрию и проверку новой версии</td>
+</tr>
+<tr>
+<td><code>DO_NOT_TRACK=1</code></td>
+<td>То же, стандартный сигнал</td>
+</tr>
+<tr>
+<td><code>OPENSPEC_CONCURRENCY</code></td>
+<td>Параллелизм массовой валидации (по умолчанию 6)</td>
+</tr>
+<tr>
+<td><code>OPENSPEC_NO_ANIMATION</code></td>
+<td>Без приветственной анимации <code>openspec init</code></td>
+</tr>
+<tr>
+<td><code>OPENSPEC_NO_UPDATE_CHECK</code></td>
+<td>Не проверять реестр npm при <code>openspec update</code></td>
+</tr>
+<tr>
+<td><code>NO_COLOR</code></td>
+<td>Без цветного вывода</td>
+</tr>
+<tr>
+<td><code>EDITOR</code> / <code>VISUAL</code></td>
+<td>Редактор для <code>openspec config edit</code></td>
+</tr>
+</tbody></table>
+<h2>Коды возврата</h2>
+<p><code>0</code> — успех. <code>1</code> — ошибка: провал валидации, отсутствующие файлы, невозможность ответить на подтверждение.</p>
+
+  <p class="print-hint">Эта страница рассчитана на печать: Ctrl/Cmd + P — и она ложится на лист без лишнего.</p>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

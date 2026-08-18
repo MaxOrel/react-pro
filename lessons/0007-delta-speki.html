@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta-спеки: ADDED, MODIFIED, REMOVED — OpenSpec: практический курс</title>
+<meta name="description" content="Дельта описывает разницу, а не итог. Именно поэтому OpenSpec годится для проекта на 50 000 строк, а не только для нового.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0007-delta-speki">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 2. Рабочий цикл</p>
+  <h1>Delta-спеки: ADDED, MODIFIED, REMOVED</h1>
+  <p class="lede">Дельта описывает разницу, а не итог. Именно поэтому OpenSpec годится для проекта на 50 000 строк, а не только для нового.</p>
+  <p class="meta-line">Урок 7 из 16 · 9 минут</p>
+  <h2>Как выглядит обычная спека</h2>
+<p>Сначала — цель, к которой всё сводится. Вот главная спека в <code>openspec/specs/auth/spec.md</code>:</p>
+<pre><code class="language-markdown"># Auth Specification
+
+## Purpose
+Authentication and session management for the application.
+
+## Requirements
+
+### Requirement: User Authentication
+The system SHALL issue a JWT token upon successful login.
+
+#### Scenario: Valid credentials
+- GIVEN a user with valid credentials
+- WHEN the user submits login form
+- THEN a JWT token is returned
+- AND the user is redirected to dashboard
+
+### Requirement: Session Expiration
+The system MUST expire sessions after 30 minutes of inactivity.
+
+#### Scenario: Idle timeout
+- GIVEN an authenticated session
+- WHEN 30 minutes pass without activity
+- THEN the session is invalidated
+</code></pre><p>Четыре структурных элемента: <code>## Purpose</code> — зачем этот домен, <code>### Requirement:</code> — конкретное поведение, <code>#### Scenario:</code> — проверяемый пример, и ключевые слова RFC 2119 (SHALL, MUST, SHOULD, MAY), задающие силу требования.</p>
+<h2>А теперь дельта</h2>
+<p>Внутри change ты <strong>не переписываешь эту спеку целиком</strong>. Ты пишешь только разницу:</p>
+<pre><code class="language-markdown"># Delta for Auth
+
+## ADDED Requirements
+
+### Requirement: Two-Factor Authentication
+The system MUST support TOTP-based two-factor authentication.
+
+#### Scenario: 2FA enrollment
+- GIVEN a user without 2FA enabled
+- WHEN the user enables 2FA in settings
+- THEN a QR code is displayed for authenticator app setup
+
+#### Scenario: 2FA login
+- GIVEN a user with 2FA enabled
+- WHEN the user submits valid credentials
+- THEN an OTP challenge is presented
+
+## MODIFIED Requirements
+
+### Requirement: Session Expiration
+The system MUST expire sessions after 15 minutes of inactivity.
+(Previously: 30 minutes)
+
+#### Scenario: Idle timeout
+- GIVEN an authenticated session
+- WHEN 15 minutes pass without activity
+- THEN the session is invalidated
+
+## REMOVED Requirements
+
+### Requirement: Remember Me
+(Deprecated in favor of 2FA. Users should re-authenticate each session.)
+</code></pre><p>Файл лежит в <code>openspec/changes/add-2fa/specs/auth/spec.md</code> — путь внутри <code>specs/</code> повторяет путь главной спеки, которую он правит.</p>
+<h2>Что произойдёт при архивации</h2>
+<table>
+<thead>
+<tr>
+<th>Секция</th>
+<th>Смысл</th>
+<th>Что сделает архивация</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>## ADDED Requirements</code></td>
+<td>новое поведение</td>
+<td>допишет требования в главную спеку</td>
+</tr>
+<tr>
+<td><code>## MODIFIED Requirements</code></td>
+<td>изменение существующего</td>
+<td>заменит требование целиком</td>
+</tr>
+<tr>
+<td><code>## REMOVED Requirements</code></td>
+<td>поведение уходит</td>
+<td>удалит требование из главной спеки</td>
+</tr>
+<tr>
+<td><code>## Purpose</code></td>
+<td>зачем нужен новый домен</td>
+<td>станет Purpose новой спеки; у существующей игнорируется</td>
+</tr>
+</tbody></table>
+<p>Отсюда следуют три практических правила.</p>
+<p><strong>Правило 1. Выбирай секцию по факту, а не по ощущению.</strong> Пометишь реальное изменение как <code>ADDED</code> — получишь в спеке два конкурирующих требования об одном и том же. Опишешь новое поведение как <code>MODIFIED</code> — заменять будет нечего. Сомневаешься — открой текущую спеку и посмотри, есть ли там уже такое требование.</p>
+<p><strong>Правило 2. <code>MODIFIED</code> заменяет требование целиком.</strong> Это значит, что в дельту нужно перенести <strong>все</strong> сценарии, которые остаются в живых, а не только изменённые. Иначе валидация скажет:</p>
+<pre><code class="language-text">MODIFIED &quot;&lt;requirement&gt;&quot; omits scenario(s) the current spec still has: &quot;&lt;scenario&gt;&quot;
+</code></pre><p>Лечится копированием недостающих сценариев из <code>openspec/specs/&lt;домен&gt;/spec.md</code> в дельту. Особенно часто всплывает, когда чей-то другой change успел добавить сценарий к тому же требованию.</p>
+<p><strong>Правило 3. Удаление последнего требования — особый случай.</strong> Если change убирает последнее требование какого-то домена, спека остаётся пустой. Вместо этого OpenSpec удалит файл <code>openspec/specs/&lt;домен&gt;/spec.md</code> — но только если change явно это разрешил, добавив в свой <code>.openspec.yaml</code>:</p>
+<pre><code class="language-yaml">schema: spec-driven
+retire_capabilities: true
+</code></pre><p>Без разрешения архивация остановится и скажет об этом. Логика простая: это единственный шаг архивации, который удаляет файл, поэтому его нужно попросить явно.</p>
+<h2>Новый домен</h2>
+<p>Если дельта создаёт домен, которого ещё нет, начни её с <code>## Purpose</code> — одно-два предложения о том, зачем этот домен нужен:</p>
+<pre><code class="language-markdown"># Delta for Notifications
+
+## Purpose
+Delivery of transactional notifications: email, push, and in-app.
+
+## ADDED Requirements
+...
+</code></pre><p>Архивация возьмёт этот текст как Purpose новой спеки. Пропустишь — получишь заглушку <code>TBD</code>, которую придётся заполнять руками. У существующей спеки Purpose уже есть, и Purpose из дельты для неё игнорируется: чтобы поменять его, правь <code>openspec/specs/&lt;домен&gt;/spec.md</code> напрямую.</p>
+<h2>Почему дельты, а не полные спеки</h2>
+<ul>
+<li><strong>Ясность.</strong> Дельта показывает ровно то, что меняется. Читая полную спеку, пришлось бы держать в голове диф против предыдущей версии.</li>
+<li><strong>Меньше конфликтов.</strong> Два change могут трогать один файл спеки и не конфликтовать, пока они правят разные требования.</li>
+<li><strong>Дешёвое ревью.</strong> Ревьюер видит изменение, а не неизменившийся контекст вокруг него.</li>
+<li><strong>Brownfield.</strong> Большая часть настоящей работы — правка существующего поведения. Дельта делает правку первоклассной операцией, а не досадным исключением.</li>
+</ul>
+<p>И главное следствие, ради которого всё затевалось: <code>openspec/specs/</code> не обязана быть полной. Она стартует почти пустой и наполняется по мере того, как ты архивируешь change. Спека домена <code>auth/</code> станет подробной ровно тогда, когда ты сделаешь несколько задач по авторизации — то есть ровно тогда, когда подробность понадобится.</p>
+<div class="quiz" data-answer="1">
+<p class="quiz-question">В спеке уже есть требование «Session Expiration: 30 минут». Change меняет таймаут на 15 минут. Какая секция?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0"><code>## ADDED Requirements</code> — таймаут в 15 минут раньше не описывался</button></li>
+<li><button type="button" class="quiz-option" data-index="1"><code>## MODIFIED Requirements</code> — требование существует и меняется</button></li>
+<li><button type="button" class="quiz-option" data-index="2"><code>## REMOVED Requirements</code>, а следом <code>## ADDED</code> с новым значением</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Требование уже есть, меняется его содержание. <code>ADDED</code> дало бы в спеке два конкурирующих требования о таймауте сессии.</p>
+</div><div class="quiz" data-answer="0">
+<p class="quiz-question">Что обязательно перенести в <code>MODIFIED</code>-требование?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Все сценарии, которые остаются актуальными после изменения</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Только те сценарии, содержимое которых реально изменилось</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Ссылку на исходную формулировку требования из главной спеки</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden><code>MODIFIED</code> заменяет блок требования целиком. Пропущенный сценарий просто исчезнет из спеки — валидация специально ловит этот случай.</p>
+</div><h2>Практика</h2>
+<p>Открой дельту из своего change и проверь по списку:</p>
+<ol>
+<li>Путь дельты повторяет путь главной спеки (<code>specs/&lt;домен&gt;/spec.md</code>)?</li>
+<li>Каждая секция выбрана по факту: сверься с текущей спекой, если она уже есть.</li>
+<li>Если есть <code>MODIFIED</code> — все ли уцелевшие сценарии перенесены?</li>
+<li>Если создаётся новый домен — есть ли <code>## Purpose</code>?</li>
+<li>Прогони <code>openspec validate &lt;имя-change&gt;</code> и прочитай, что он скажет.</li>
+</ol>
+<h2>Что дальше</h2>
+<p>Формат понятен. Дальше — самое важное умение курса: за две минуты понять, что со сгенерированным планом что-то не так.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Что делает архивация с секцией ADDED?</summary><div>Дописывает требования в главную спеку домена.</div></details>
+<details class="recall-item"><summary>Почему <code>MODIFIED</code> требует переносить все сценарии?</summary><div>Потому что он заменяет блок требования целиком, а не сливает изменения построчно.</div></details>
+<details class="recall-item"><summary>Как разрешить удаление файла спеки при удалении последнего требования?</summary><div>Добавить <code>retire_capabilities: true</code> в <code>.openspec.yaml</code> этого change.</div></details>
+<details class="recall-item"><summary>Зачем в дельте <code>## Purpose</code>?</summary><div>Задать Purpose для нового домена спек. У существующего домена игнорируется.</div></details>
+<details class="recall-item"><summary>Обязана ли <code>openspec/specs/</code> описывать всю систему?</summary><div>Нет. Она наполняется постепенно, по одному архивированному change за раз.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/writing-specs.md">OpenSpec Docs — Writing Good Specs</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0007-delta-speki">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0006-anatomiya-change.html"><span>Назад</span>Что лежит внутри change</a>
+  <a class="next" href="0008-revyu-plana.html"><span>Дальше</span>Ревью плана за две минуты</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

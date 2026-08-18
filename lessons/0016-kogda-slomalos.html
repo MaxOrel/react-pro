@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Когда что-то пошло не так — OpenSpec: практический курс</title>
+<meta name="description" content="Симптом, причина, починка. Плюс несколько привычек, которые заметно улучшают результат, и список мест, где отвечают на вопросы.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0016-kogda-slomalos">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 5. Реальная работа</p>
+  <h1>Когда что-то пошло не так</h1>
+  <p class="lede">Симптом, причина, починка. Плюс несколько привычек, которые заметно улучшают результат, и список мест, где отвечают на вопросы.</p>
+  <p class="meta-line">Урок 16 из 16 · 7 минут</p>
+  <h2>Установка</h2>
+<p><strong><code>openspec: command not found</code>.</strong> Либо CLI не установлен, либо оболочка его не находит. Поставь и проверь:</p>
+<pre><code class="language-bash">npm install -g @fission-ai/openspec@latest
+openspec --version
+</code></pre><p>Если установился, но не находится — глобальная папка <code>bin</code> не в <code>PATH</code>. Узнать, куда ставятся глобальные пакеты: <code>npm prefix -g</code>; на macOS и Linux бинарники в подпапке <code>bin/</code>, на Windows — прямо в этой директории. (<code>npm bin -g</code> удалён в npm 9, не ищи его.)</p>
+<p><strong>«Requires Node.js 20.19.0 or higher».</strong> Проверь <code>node --version</code>. Отдельно: даже если ставил через bun, запускается OpenSpec на Node — нужный Node всё равно должен быть в <code>PATH</code>.</p>
+<p><strong><code>openspec init</code> не настроил мой инструмент.</strong> Запусти ещё раз или неинтерактивно: <code>openspec init --tools claude,cursor</code>. Идентификаторы — в <code>openspec init --help</code>.</p>
+<h2>Команды не появляются в чате</h2>
+<p>По убыванию скорости проверки:</p>
+<ol>
+<li><strong>Ты не там их набираешь.</strong> Slash-команды идут в чат ассистента, а не в терминал. Самая частая причина.</li>
+<li><strong>Перегенерируй файлы:</strong> <code>openspec update</code> в корне проекта. И помни: инструкции пишет установленный CLI — если он старый, <code>update</code> честно скажет «всё актуально» и новых команд не принесёт. Современные версии сами предложат обновиться — соглашайся.</li>
+<li><strong>Перезапусти ассистента.</strong> Большинство инструментов сканируют навыки и команды при старте.</li>
+<li><strong>Проверь, что файлы существуют.</strong> Для Claude Code — папки <code>openspec-*</code> в <code>.claude/skills/</code>. У остальных свои директории.</li>
+<li><strong>Проверь, что этот проект инициализирован.</strong> Навыки пишутся по проектам: склонировал репозиторий или сменил папку — выполни там <code>openspec init</code>.</li>
+<li><strong>Проверь, поддерживает ли инструмент командные файлы вообще.</strong> У Codex, CodeArts, ForgeCode, Hermes, Kimi Code, Mistral Vibe и общей цели <code>.agents</code> командных файлов нет — <code>/opsx</code> там <strong>никогда</strong> не автодополнится. Набирай <code>$openspec-propose</code> в Codex, <code>/skill:openspec-propose</code> в Kimi Code, <code>/openspec-propose</code> в остальных. Amazon Q командные файлы получает, но кладёт их в библиотеку промптов: там <code>@opsx-propose</code>.</li>
+</ol>
+<h2>Работа с change</h2>
+<p><strong>«Change not found».</strong> Команда не поняла, о каком change речь. Назови явно (<code>/opsx:apply add-dark-mode</code>) и проверь список: <code>openspec list</code>. Заодно убедись, что находишься в нужной директории проекта.</p>
+<p><strong>«No artifacts ready».</strong> Все артефакты либо созданы, либо заблокированы зависимостями. Посмотри, что мешает:</p>
+<pre><code class="language-bash">openspec status --change &lt;имя&gt;
+</code></pre><p>Напомню порядок: proposal открывает specs и design; specs и design вместе открывают tasks.</p>
+<p><strong><code>openspec validate</code> ругается.</strong> Читай сообщение — там есть файл и суть проблемы. Одно сообщение стоит отдельного упоминания:</p>
+<pre><code class="language-text">MODIFIED &quot;&lt;requirement&gt;&quot; omits scenario(s) the current spec still has: &quot;&lt;scenario&gt;&quot;
+</code></pre><p><code>MODIFIED</code> заменяет блок требования целиком, поэтому он обязан нести <strong>все</strong> уцелевшие сценарии, а не только изменённые. Скопируй недостающие из <code>openspec/specs/&lt;домен&gt;/spec.md</code> в дельту. Часто вылезает, когда чужой change успел добавить сценарий к тому же требованию.</p>
+<p><strong>Ассистент генерирует неполные или неверные артефакты.</strong> Ему не хватает контекста. Рычаги: заполнить <code>context</code> в <code>openspec/config.yaml</code>; добавить <code>rules</code> для конкретного артефакта; подробнее описать задачу при <code>propose</code>; перейти с <code>/opsx:ff</code> на <code>/opsx:continue</code>, чтобы просматривать артефакты по одному.</p>
+<p><strong>Архивация предупреждает о незакрытых задачах.</strong> Она не блокирует, а предупреждает. Если задачи остались осознанно — продолжай. Иначе доделай.</p>
+<p><strong>«User force closed the prompt with 0 null».</strong> Архивацию запустили там, где некому отвечать на подтверждения: агент, CI или закрытый stdin. Передай <code>--yes</code> вместе с именем change (и сохрани остальные флаги — <code>--skip-specs</code> и <code>--no-validate</code> меняют смысл команды).</p>
+<h2>Конфигурация</h2>
+<p><strong><code>config.yaml</code> не применяется.</strong> Три подозреваемых: имя файла (должно быть <code>openspec/config.yaml</code>, не <code>.yml</code>); невалидный YAML (CLI сообщит про синтаксис с номерами строк); ожидание перезапуска — он не нужен, изменения действуют сразу.</p>
+<p><strong>«Unknown artifact ID in rules: X».</strong> Ключ в <code>rules</code> не совпадает ни с одним артефактом схемы. Для <code>spec-driven</code> допустимы <code>proposal</code>, <code>specs</code>, <code>design</code>, <code>tasks</code>. Посмотреть для любой схемы: <code>openspec schemas --json</code>.</p>
+<p><strong>«Context too large».</strong> <code>context</code> ограничен 50 КБ намеренно: он идёт в каждый запрос. Сократи или замени длинные куски ссылками на документы. Лаконичный контекст к тому же даёт лучший результат.</p>
+<h2>Привычки, которые улучшают результат</h2>
+<ul>
+<li><strong>Держи контекст чистым.</strong> OpenSpec выигрывает от чистого окна контекста: очисти его перед началом реализации. Артефакты лежат в файлах, поэтому терять нечего — <code>/opsx:apply</code> подхватит работу с первой неотмеченной задачи.</li>
+<li><strong>Бери модели с сильными рассуждениями.</strong> В документации OpenSpec рекомендуют такие модели и для планирования, и для реализации.</li>
+<li><strong>Не уверен — исследуй.</strong> <code>/opsx:explore</code> дешевле любой переделки.</li>
+<li><strong>Правь артефакты без стеснения.</strong> Это Markdown. Файл — источник истины, а не переписка.</li>
+<li><strong>Коммить <code>openspec/</code>.</strong> Архив — это ответ на вопрос «почему система такая» через полгода.</li>
+<li><strong>Соизмеряй церемонию со ставками.</strong> Правке опечатки не нужен design-документ.</li>
+</ul>
+<h2>Куда идти за ответами</h2>
+<ul>
+<li><strong>Discord OpenSpec:</strong> <a href="https://discord.gg/YctCnvvshC">discord.gg/YctCnvvshC</a> — вопросы, идеи, помощь. Отвечают мейнтейнеры.</li>
+<li><strong>GitHub Issues:</strong> <a href="https://github.com/Fission-AI/OpenSpec/issues">github.com/Fission-AI/OpenSpec/issues</a> — баги и запросы функциональности. Поиск по закрытым issue часто быстрее вопроса.</li>
+<li><strong><code>openspec feedback &quot;текст&quot;</code></strong> — отправляет обратную связь прямо из терминала, создавая issue (нужен настроенный <code>gh</code>).</li>
+</ul>
+<p>Сообщая о проблеме, приложи версию OpenSpec (<code>openspec --version</code>), версию Node (<code>node --version</code>), название AI-инструмента, точную команду и её вывод. Это радикально ускоряет помощь.</p>
+<h2>Куда идти за практикой</h2>
+<p>Сам OpenSpec написан с помощью OpenSpec. В его репозитории лежат живые <a href="https://github.com/Fission-AI/OpenSpec/tree/main/openspec"><code>openspec/specs</code></a> и активные change — это лучший доступный пример того, как всё это выглядит на реальном масштабе, а не в учебных примерах.</p>
+<div class="quiz" data-answer="0">
+<p class="quiz-question">Ассистент стабильно выдаёт артефакты, не учитывающие ваш стек. Что делать в первую очередь?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Заполнить <code>context</code> в <code>openspec/config.yaml</code> описанием стека и соглашений</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Переключиться на более сильную модель и повторить генерацию заново</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Создать свою схему с шаблонами, описывающими нужную структуру</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Контекст подмешивается в каждый запрос генерации — это самый дешёвый и надёжный рычаг. Свои схемы нужны, когда не устраивает сам набор артефактов.</p>
+</div><div class="quiz" data-answer="0">
+<p class="quiz-question">Что стоит сделать перед началом реализации большого change?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Очистить контекст сессии: план уже лежит в файлах артефактов</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Сохранить историю переписки, чтобы ассистент помнил обсуждение</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Заново пересказать ассистенту требования из delta-спеки</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Именно ради этого план живёт в файлах. Чистый контекст даёт лучший результат, а <code>/opsx:apply</code> восстанавливает состояние из <code>tasks.md</code>.</p>
+</div><h2>Финальная практика</h2>
+<p>Курс закончился там, где начинается работа. Возьми задачу, которую делаешь на следующей неделе, и проведи её полностью: explore → propose → ревью по чеклисту → apply → verify (если включён) → archive → PR. Затем вернись к <a href="../index.html#reference">справочникам</a> — они для того и сделаны, чтобы к ним возвращаться.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary><code>/opsx</code> не автодополняется — это всегда поломка?</summary><div>Нет. У инструментов «только навыки» (Codex, Kimi Code, CodeArts и др.) командных файлов не бывает вовсе, вызов идёт по имени навыка.</div></details>
+<details class="recall-item"><summary>Что значит ошибка про omits scenario(s)?</summary><div><code>MODIFIED</code>-требование не несёт всех уцелевших сценариев. Нужно скопировать недостающие из главной спеки в дельту.</div></details>
+<details class="recall-item"><summary>Почему <code>openspec update</code> говорит «всё актуально», а команд не прибавилось?</summary><div>Инструкции генерирует установленный CLI. Сначала обнови сам пакет, потом запускай update.</div></details>
+<details class="recall-item"><summary>Что приложить к сообщению о баге?</summary><div>Версии OpenSpec и Node, название AI-инструмента, точную команду и её вывод.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/troubleshooting.md">OpenSpec Docs — Troubleshooting</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0016-kogda-slomalos">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0015-komanda.html"><span>Назад</span>Работа в команде</a>
+  <a class="next" href="../index.html"><span>Дальше</span>К оглавлению</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

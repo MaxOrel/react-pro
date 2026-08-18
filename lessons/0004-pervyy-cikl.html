@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Первый change от начала до конца — OpenSpec: практический курс</title>
+<meta name="description" content="Три команды в чате — и задача прошла путь от идеи до записи в спеках. Разбираем, что происходит на каждом шаге.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0004-pervyy-cikl">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 2. Рабочий цикл</p>
+  <h1>Первый change от начала до конца</h1>
+  <p class="lede">Три команды в чате — и задача прошла путь от идеи до записи в спеках. Разбираем, что происходит на каждом шаге.</p>
+  <p class="meta-line">Урок 4 из 16 · 9 минут</p>
+  <h2>Задача</h2>
+<p>Добавим в приложение тёмную тему. Пример из документации OpenSpec, и он удобен: работа небольшая, но настоящая — есть и UI, и хранение настройки, и поведение по умолчанию.</p>
+<p>Весь путь целиком, с пометкой, где что набирается:</p>
+<pre><code class="language-text">ТЕРМИНАЛ   $ npm install -g @fission-ai/openspec@latest
+ТЕРМИНАЛ   $ cd your-project &amp;&amp; openspec init
+ЧАТ          /opsx:explore                 (по желанию: сначала подумать)
+ЧАТ          /opsx:propose add-dark-mode   (AI пишет план, ты его читаешь)
+ЧАТ          /opsx:apply                   (AI реализует)
+ЧАТ          /opsx:archive                 (спеки обновлены, change в архиве)
+</code></pre><p>Два шага в терминале на настройку — дальше ты живёшь в чате.</p>
+<h2>Шаг 1. Предложить change</h2>
+<pre><code class="language-text">Ты: /opsx:propose add-dark-mode
+
+AI: Created openspec/changes/add-dark-mode/
+    ✓ proposal.md — зачем и что меняем
+    ✓ specs/       — требования и сценарии
+    ✓ design.md    — технический подход
+    ✓ tasks.md     — чеклист реализации
+    Ready for implementation!
+</code></pre><p>Аргумент необязателен, и это может быть не только kebab-case имя, но и описание словами: <code>/opsx:propose добавить переключатель тёмной темы с учётом системной настройки</code>. Чем точнее опишешь — тем ближе к делу будет черновик.</p>
+<p>Имена стоит давать говорящие. <code>add-dark-mode</code>, <code>fix-login-redirect</code>, <code>optimize-product-query</code> — хорошо. <code>update</code>, <code>changes</code>, <code>wip</code> — плохо: через месяц <code>openspec list</code> превратится в шараду. Формально имя должно быть строчным kebab-case: буквы, цифры и одиночные дефисы (можно с ведущей цифрой — <code>100-add-feature</code>, если хочется задать порядок).</p>
+<h2>Шаг 2. Прочитать, что получилось</h2>
+<p>Это тот самый момент, ради которого OpenSpec существует. Никакого кода ещё нет — есть четыре текстовых файла.</p>
+<p><strong>proposal.md</strong> — намерение:</p>
+<pre><code class="language-markdown"># Proposal: Add Dark Mode
+
+## Intent
+Users have requested a dark mode option to reduce eye strain
+during nighttime usage.
+
+## Scope
+- Add theme toggle in settings
+- Support system preference detection
+- Persist preference in localStorage
+
+## Approach
+Use CSS custom properties for theming with a React context
+for state management.
+</code></pre><p><strong>specs/ui/spec.md</strong> — дельта с новыми требованиями:</p>
+<pre><code class="language-markdown"># Delta for UI
+
+## ADDED Requirements
+
+### Requirement: Theme Selection
+The system SHALL allow users to choose between light and dark themes.
+
+#### Scenario: Manual toggle
+- GIVEN a user on any page
+- WHEN the user clicks the theme toggle
+- THEN the theme switches immediately
+- AND the preference persists across sessions
+
+#### Scenario: System preference
+- GIVEN a user with no saved preference
+- WHEN the application loads
+- THEN the system's preferred color scheme is used
+</code></pre><p><strong>tasks.md</strong> — чеклист:</p>
+<pre><code class="language-markdown"># Tasks
+
+## 1. Theme Infrastructure
+- [ ] 1.1 Create ThemeContext with light/dark state
+- [ ] 1.2 Add CSS custom properties for colors
+- [ ] 1.3 Implement localStorage persistence
+
+## 2. UI Components
+- [ ] 2.1 Create ThemeToggle component
+- [ ] 2.2 Add toggle to settings page
+</code></pre><p>Что-то не так — правь. Это обычный Markdown: открой файл и измени, либо скажи ассистенту словами: «убери из объёма правку общих кнопок, это вне задачи». Подробный разбор, что именно искать в плане, — в уроке 8.</p>
+<blockquote>
+<p>Артефакты генерируются на английском, если не настроить иначе. Как получать их на русском — урок 13.</p>
+</blockquote>
+<h2>Шаг 3. Реализовать</h2>
+<pre><code class="language-text">Ты: /opsx:apply
+
+AI: Implementing add-dark-mode...
+    ✓ 1.1 Created ThemeContext with light/dark state
+    ✓ 1.2 Added CSS custom properties to globals.css
+    ✓ 1.3 Implemented localStorage persistence
+    ✓ 2.1 Created ThemeToggle component
+    ...
+    All tasks complete!
+</code></pre><p><code>/opsx:apply</code> читает <code>tasks.md</code>, находит невыполненные пункты и идёт по ним, отмечая <code>[x]</code> по мере готовности. Из этого следует приятное свойство: <strong>работу можно прервать</strong>. Кончился контекст, закрыл ноутбук, отвлёкся на неделю — вернулся, сказал <code>/opsx:apply</code>, и работа продолжится с первой неотмеченной задачи. Прогресс живёт в файле, а не в переписке.</p>
+<p>Если в процессе выяснилось, что design неверен — правь <code>design.md</code> и продолжай. Ничего не заблокировано.</p>
+<h2>Шаг 4. Заархивировать</h2>
+<pre><code class="language-text">Ты: /opsx:archive
+
+AI: Archiving add-dark-mode...
+    ✓ Merged specs into openspec/specs/ui/spec.md
+    ✓ Moved to openspec/changes/archive/2026-06-22-add-dark-mode/
+    Done! Ready for the next feature.
+</code></pre><p>Произошло три вещи:</p>
+<ol>
+<li>Дельта влилась в главную спеку: теперь <code>openspec/specs/ui/spec.md</code> содержит требование про выбор темы. Это больше не предложение, а описание того, как система работает.</li>
+<li>Папка change уехала в <code>openspec/changes/archive/</code> с датой в имени.</li>
+<li>Список активных change очистился — можно браться за следующее.</li>
+</ol>
+<p>Архивация не блокирует работу при незакрытых задачах, но предупредит. И предложит влить дельты, если ты не сделал этого раньше через <code>/opsx:sync</code>.</p>
+<h2>Проверить состояние из терминала</h2>
+<p>В любой момент, не мешая ассистенту:</p>
+<pre><code class="language-bash">openspec list                    # активные change
+openspec show add-dark-mode      # один change подробно
+openspec validate add-dark-mode  # проверить структуру
+openspec view                    # интерактивный дашборд
+</code></pre><div class="quiz" data-answer="0">
+<p class="quiz-question">Ты прервал работу на середине <code>/opsx:apply</code>. Как продолжить завтра в новой сессии?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Снова сказать <code>/opsx:apply</code> — он продолжит с первой неотмеченной задачи</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Заново создать change, потому что контекст сессии уже потерян</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Пересобрать артефакты командой <code>/opsx:update</code>, затем начать заново</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Состояние выполнения хранится в чекбоксах <code>tasks.md</code>, а не в истории чата. Поэтому чистый контекст — не потеря, а норма работы.</p>
+</div><div class="quiz" data-answer="1">
+<p class="quiz-question">Что происходит с delta-спеками при <code>/opsx:archive</code>?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Они остаются в папке change и продолжают жить отдельно от спек</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Они вливаются в главные спеки, а папка change уезжает в архив</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Они удаляются: после реализации кода их содержимое уже не нужно</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>В этом и смысл цикла: архивация переводит предложенное поведение в описание текущего. Артефакты при этом сохраняются в <code>changes/archive/</code>.</p>
+</div><h2>Практика</h2>
+<p>Проведи через цикл настоящую маленькую задачу из своего проекта — ту, которую собирался сделать на этой неделе. Не учебную. Уровень «добавить кнопку», а не «переписать модуль».</p>
+<ol>
+<li><code>/opsx:propose &lt;твоя-задача&gt;</code></li>
+<li>Прочитай <code>proposal.md</code> и дельту. Найди хотя бы одно место, которое хочется уточнить, и уточни.</li>
+<li><code>/opsx:apply</code></li>
+<li><code>/opsx:archive</code></li>
+<li>Посмотри <code>git diff</code>: в нём будет и код, и обновлённая спека.</li>
+</ol>
+<h2>Что дальше</h2>
+<p>Ты прошёл цикл для задачи, которую понимал заранее. Следующий урок — про самый частый случай: проблема есть, а решения ещё нет.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Три команды основного цикла?</summary><div><code>/opsx:propose</code>, <code>/opsx:apply</code>, <code>/opsx:archive</code>.</div></details>
+<details class="recall-item"><summary>Где хранится прогресс реализации?</summary><div>В чекбоксах <code>tasks.md</code> внутри папки change.</div></details>
+<details class="recall-item"><summary>Что должно произойти между propose и apply?</summary><div>Ты читаешь план и правишь то, что не так. Это самый дешёвый момент для исправления.</div></details>
+<details class="recall-item"><summary>Куда уезжает change после архивации?</summary><div>В <code>openspec/changes/archive/ГГГГ-ММ-ДД-&lt;имя&gt;/</code>, целиком, со всеми артефактами.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md">OpenSpec Docs — Getting Started</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0004-pervyy-cikl">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0003-ustanovka-i-init.html"><span>Назад</span>Установка и <code>openspec init</code></a>
+  <a class="next" href="0005-explore.html"><span>Дальше</span>Explore: думать до того, как строить</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

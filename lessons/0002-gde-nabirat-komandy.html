@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Где набирать команды: терминал и чат — OpenSpec: практический курс</title>
+<meta name="description" content="У OpenSpec две половины. `openspec ...` — это терминал. `/opsx:...` — это чат ассистента. Перепутать их — самая частая ошибка при знакомстве.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0002-gde-nabirat-komandy">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 1. Модель в голове</p>
+  <h1>Где набирать команды: терминал и чат</h1>
+  <p class="lede">У OpenSpec две половины. <code>openspec ...</code> — это терминал. <code>/opsx:...</code> — это чат ассистента. Перепутать их — самая частая ошибка при знакомстве.</p>
+  <p class="meta-line">Урок 2 из 16 · 6 минут</p>
+  <h2>Одно правило, которое экономит вечер</h2>
+<ul>
+<li>Команды <code>openspec ...</code> выполняются в <strong>терминале</strong>. Пример: <code>openspec init</code>.</li>
+<li>Команды <code>/opsx:...</code> выполняются <strong>в чате AI-ассистента</strong>. Пример: <code>/opsx:propose</code>.</li>
+</ul>
+<p>Если ты набрал <code>/opsx:propose</code> в терминале и ничего не произошло — вот объяснение. Slash-команды не терминальные. Это инструкции ассистенту, в том же поле ввода, где ты обычно пишешь «добавь форму логина».</p>
+<pre><code class="language-text">        ТВОЙ ТЕРМИНАЛ                      ЧАТ ТВОЕГО АССИСТЕНТА
+   ┌──────────────────────┐         ┌──────────────────────────────┐
+   │  $ openspec init     │ ставит  │  /opsx:propose add-dark-mode │
+   │  $ openspec list     │ ──────► │  /opsx:apply                 │
+   │  $ openspec view     │команды  │  /opsx:archive               │
+   └──────────────────────┘ и навыки└──────────────────────────────┘
+        здесь openspec                     здесь /opsx:*
+</code></pre><p>Обрати внимание на стрелку. Запуск <code>openspec init</code> в терминале — это то, что <strong>устанавливает</strong> slash-команды в твой AI-инструмент. Терминальная половина настраивает чатовую. Дальше повседневная работа идёт в основном в чате.</p>
+<h2>«А как включить интерактивный режим?»</h2>
+<p>Никак — <strong>отдельного интерактивного режима не существует</strong>. Вопрос возникает часто и заслуживает прямого ответа.</p>
+<p>Ты не входишь в какой-то особый режим OpenSpec. Ты открываешь ассистента как обычно и пишешь slash-команду в чат. Сама slash-команда и есть «вход» в OpenSpec: ассистент её распознаёт, подгружает нужный навык OpenSpec и начинает вести процесс.</p>
+<p>То есть инструкция такая:</p>
+<ol>
+<li>Открой AI-ассистента (Claude Code, Cursor, Codex, что у тебя) в своём проекте.</li>
+<li>Набери <code>/opsx:propose</code> в чате — там же, где обычно пишешь запросы.</li>
+<li>Смотри на автодополнение: если OpenSpec установлен, после слэша появятся <code>/opsx:propose</code>, <code>/opsx:apply</code> и остальные.</li>
+</ol>
+<p>Единственная действительно интерактивная штука живёт в терминале — <code>openspec view</code>, дашборд для просмотра спек и change. Но это смотрелка, а не то, чем предлагают и строят.</p>
+<h2>Почему у тебя может быть <code>/opsx-propose</code>, а не <code>/opsx:propose</code></h2>
+<p>Ты будешь встречать разные написания одной и той же команды. Это не поломка. Каждый AI-инструмент подхватывает файлы по-своему, и OpenSpec записывает команду в той форме, которую понимает конкретный инструмент.</p>
+<table>
+<thead>
+<tr>
+<th>Что записал OpenSpec</th>
+<th>Как набирать</th>
+<th>Примеры инструментов</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.../commands/opsx/&lt;id&gt;.*</code></td>
+<td><code>/opsx:propose</code></td>
+<td>Claude Code, Gemini CLI, Crush</td>
+</tr>
+<tr>
+<td><code>.../opsx-&lt;id&gt;.*</code></td>
+<td><code>/opsx-propose</code></td>
+<td>Cursor, GitHub Copilot (IDE), Devin Desktop, Trae</td>
+</tr>
+<tr>
+<td><code>.amazonq/prompts/opsx-&lt;id&gt;.md</code></td>
+<td><code>@opsx-propose</code></td>
+<td>Amazon Q Developer</td>
+</tr>
+<tr>
+<td>только навыки</td>
+<td><code>/openspec-propose</code></td>
+<td>CodeArts, ForgeCode, Hermes, Mistral Vibe, общий <code>.agents</code></td>
+</tr>
+<tr>
+<td>только навыки, Kimi Code</td>
+<td><code>/skill:openspec-propose</code></td>
+<td>Kimi Code</td>
+</tr>
+<tr>
+<td>только навыки, Codex</td>
+<td><code>$openspec-propose</code></td>
+<td>Codex</td>
+</tr>
+</tbody></table>
+<p>Правило вывода простое: <strong>посмотри, как называется файл, который OpenSpec создал для твоего инструмента</strong>. Папка <code>opsx/</code> — значит <code>/opsx:propose</code>. Имя файла <code>opsx-propose.md</code> — значит <code>/opsx-propose</code>. Нет командных файлов вообще — значит вызывается имя навыка.</p>
+<p>Самый быстрый способ не гадать: <code>openspec init</code> в конце печатает строку «Getting started» уже в правильной для твоих инструментов форме. В курсе везде используется каноническое написание <code>/opsx:propose</code> — подставляй своё.</p>
+<blockquote>
+<p>Важно: у инструментов «только навыки» (Codex, Kimi Code и другие из таблицы) <code>/opsx</code> <strong>никогда</strong> не появится в автодополнении, даже при полностью исправной установке. Это не признак проблемы.</p>
+</blockquote>
+<h2>Навыки и команды: два способа доставки</h2>
+<p>Когда ты запускаешь <code>openspec init</code> (или <code>openspec update</code>), OpenSpec кладёт в проект маленькие файлы, чтобы ассистент нашёл процесс:</p>
+<ul>
+<li><strong>Навыки (skills)</strong> лежат по путям вроде <code>.claude/skills/openspec-*/SKILL.md</code>. Это формирующийся кросс-инструментальный стандарт: папка с инструкциями, которую ассистент подхватывает сам.</li>
+<li><strong>Команды (commands)</strong> лежат по путям вроде <code>.cursor/commands/opsx-&lt;id&gt;.md</code> или <code>.claude/commands/opsx/&lt;id&gt;.md</code>. Более старый механизм, для каждого инструмента свой.</li>
+</ul>
+<p>Тебе не нужно выбирать: ты просто набираешь команду. Но знать про эти файлы полезно — если команды вдруг пропали, обычно дело в том, что файлы устарели или отсутствуют, и лечится это <code>openspec update</code>.</p>
+<h2>Как убедиться, что всё установлено</h2>
+<p>По убыванию скорости проверки:</p>
+<ol>
+<li><strong>Набери слэш в чате ассистента.</strong> Начни печатать <code>/opsx</code> и посмотри на подсказки.</li>
+<li><strong>Проверь файлы.</strong> Для Claude Code — в <code>.claude/skills/</code> должны быть папки <code>openspec-*</code>. У других инструментов свои директории.</li>
+<li><strong>Перегенерируй.</strong> В корне проекта выполни <code>openspec update</code>.</li>
+<li><strong>Перезапусти ассистента.</strong> Многие инструменты сканируют навыки и команды при старте, так что новое окно решает больше, чем кажется.</li>
+</ol>
+<div class="quiz" data-answer="1">
+<p class="quiz-question">Ты набрал <code>/opsx:propose</code> в терминале, ответа нет. Что произошло?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Установка повреждена, нужно переустановить пакет и повторить</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Команда набрана не там: slash-команды живут в чате ассистента</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Не запущен интерактивный режим, его включают отдельной командой</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Slash-команды — инструкции ассистенту, а не программе в терминале. Отдельного интерактивного режима у OpenSpec нет вовсе.</p>
+</div><div class="quiz" data-answer="1">
+<p class="quiz-question">OpenSpec создал в проекте файл <code>.cursor/commands/opsx-apply.md</code>. Как вызвать команду?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0"><code>/opsx:apply</code></button></li>
+<li><button type="button" class="quiz-option" data-index="1"><code>/opsx-apply</code></button></li>
+<li><button type="button" class="quiz-option" data-index="2"><code>@opsx-apply</code></button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden>Имя файла и есть имя команды. Двоеточие появляется, когда команда лежит в папке <code>opsx/</code>, а <code>@</code> использует только Amazon Q.</p>
+</div><h2>Что дальше</h2>
+<p>Правило усвоено — можно ставить. Следующий урок: установка, <code>openspec init</code> и разбор того, что он создал.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Что запускается в терминале, а что в чате?</summary><div><code>openspec ...</code> — терминал (init, list, view, validate, archive). <code>/opsx:...</code> — чат ассистента (explore, propose, apply, archive).</div></details>
+<details class="recall-item"><summary>Как узнать правильную форму записи команды для своего инструмента?</summary><div>Посмотреть, какой файл создал OpenSpec: папка <code>opsx/</code> → <code>/opsx:propose</code>, файл <code>opsx-propose.md</code> → <code>/opsx-propose</code>, нет файлов → имя навыка. Либо прочитать строку «Getting started» после <code>openspec init</code>.</div></details>
+<details class="recall-item"><summary>Команды пропали из автодополнения — первое действие?</summary><div><code>openspec update</code> в корне проекта, затем перезапуск ассистента.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/how-commands-work.md">OpenSpec Docs — How Commands Work</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0002-gde-nabirat-komandy">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0001-zachem-openspec.html"><span>Назад</span>Зачем нужен OpenSpec</a>
+  <a class="next" href="0003-ustanovka-i-init.html"><span>Дальше</span>Установка и <code>openspec init</code></a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

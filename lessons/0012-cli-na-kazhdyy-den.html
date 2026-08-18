@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI на каждый день — OpenSpec: практический курс</title>
+<meta name="description" content="Терминальная половина OpenSpec отвечает на вопрос «что вообще происходит» — и делает это, не занимая контекст ассистента.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-lesson">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="lesson" data-lesson="0012-cli-na-kazhdyy-den">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Модуль 4. Оснастка</p>
+  <h1>CLI на каждый день</h1>
+  <p class="lede">Терминальная половина OpenSpec отвечает на вопрос «что вообще происходит» — и делает это, не занимая контекст ассистента.</p>
+  <p class="meta-line">Урок 12 из 16 · 7 минут</p>
+  <h2>Зачем вообще терминал, если всё делается в чате</h2>
+<p>Три причины. Во-первых, CLI отвечает быстро и точно: <code>openspec list</code> не «примерно помнит», а читает файлы. Во-вторых, он не тратит контекст ассистента. В-третьих, именно эти команды идут в скрипты и CI — у них есть <code>--json</code>.</p>
+<h2>Смотреть</h2>
+<pre><code class="language-bash">openspec list                 # активные change
+openspec list --specs         # спеки вместо change
+openspec list --json          # то же для скриптов
+
+openspec show add-dark-mode   # один change подробно
+openspec show auth --type spec  # конкретная спека
+openspec show add-dark-mode --json
+
+openspec view                 # интерактивный дашборд в терминале
+</code></pre><p><code>openspec list</code> без аргументов выдаёт что-то в духе:</p>
+<pre><code class="language-text">Changes:
+  add-dark-mode     No tasks      just now
+</code></pre><p>Это первое, что стоит набрать, когда возвращаешься к проекту после перерыва.</p>
+<h2>Проверять</h2>
+<pre><code class="language-bash">openspec validate add-dark-mode    # один элемент
+openspec validate --all            # всё
+openspec validate --all --strict   # строгий режим, удобно в CI
+openspec validate --archived       # упасть, если в архиве есть незакрытые задачи
+openspec validate --all --json     # машинно-читаемо
+</code></pre><p>Вывод показывает, что именно не так и в каком файле:</p>
+<pre><code class="language-text">Validating add-dark-mode...
+  ✓ proposal.md valid
+  ✓ specs/ui/spec.md valid
+  ⚠ design.md: missing &quot;Technical Approach&quot; section
+
+1 warning found
+</code></pre><h2>Понимать состояние</h2>
+<p><code>openspec status</code> показывает, какие артефакты у change готовы, а какие заблокированы зависимостями:</p>
+<pre><code class="language-bash">openspec status --change add-dark-mode
+</code></pre><pre><code class="language-text">Change: add-dark-mode
+Schema: spec-driven
+Progress: 2/4 artifacts complete
+
+[x] proposal
+[x] specs
+[ ] design
+[-] tasks (blocked by: design)
+</code></pre><p>Читается так: <code>[x]</code> — готово, <code>[ ]</code> — можно создавать, <code>[-]</code> — заблокировано зависимостью. Артефакты перечислены в порядке зависимостей, поэтому <strong>первый непомеченный элемент — то, что писать следующим</strong>. Ровно этой командой пользуется и сам ассистент, когда решает, что делать дальше.</p>
+<p>Если change объявил <code>skip_specs: true</code>, стадия спек показывается как пропущенная и не учитывается в прогрессе.</p>
+<h2>Заводить и завершать</h2>
+<pre><code class="language-bash">openspec new change add-billing-api        # создать папку change из терминала
+openspec archive add-dark-mode --yes       # завершить без подтверждений
+</code></pre><p>Имя change должно быть строчным kebab-case: буквы, цифры, одиночные дефисы. Без пробелов, подчёркиваний, заглавных, двойных дефисов и дефисов по краям. Ведущая цифра допускается — удобно, если хочется нумеровать: <code>100-add-feature</code>.</p>
+<h2>Профили: какие команды у тебя установлены</h2>
+<p>Профиль решает, какие slash-команды попадут в проект.</p>
+<ul>
+<li><strong>core</strong> (по умолчанию): <code>propose</code>, <code>explore</code>, <code>apply</code>, <code>update</code>, <code>sync</code>, <code>archive</code>.</li>
+<li><strong>расширенный набор</strong> добавляет: <code>new</code>, <code>continue</code>, <code>ff</code>, <code>verify</code>, <code>bulk-archive</code>, <code>onboard</code>.</li>
+</ul>
+<pre><code class="language-bash">openspec config profile    # интерактивный выбор профиля и набора workflow
+openspec update            # применить выбор к текущему проекту
+</code></pre><p>Важная деталь: <code>openspec config profile</code> меняет <strong>глобальную</strong> настройку, а <code>openspec update</code> переносит её в файлы конкретного проекта. Сделал первое и забыл второе — команды в чате не изменятся.</p>
+<p>Что даёт расширенный набор:</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/opsx:new</code></td>
+<td>создать пустой каркас change, артефакты потом</td>
+</tr>
+<tr>
+<td><code>/opsx:continue</code></td>
+<td>создать следующий артефакт по цепочке зависимостей, по одному</td>
+</tr>
+<tr>
+<td><code>/opsx:ff</code></td>
+<td>«перемотать вперёд»: создать все планирующие артефакты сразу</td>
+</tr>
+<tr>
+<td><code>/opsx:verify</code></td>
+<td>сверить реализацию с артефактами</td>
+</tr>
+<tr>
+<td><code>/opsx:bulk-archive</code></td>
+<td>заархивировать несколько готовых change разом</td>
+</tr>
+<tr>
+<td><code>/opsx:onboard</code></td>
+<td>обучающий проход по полному циклу на твоём же коде</td>
+</tr>
+</tbody></table>
+<p><code>/opsx:ff</code> против <code>/opsx:continue</code>: если можешь описать весь объём заранее — <code>ff</code>. Если разбираешься по ходу и хочешь просмотреть каждый артефакт до следующего — <code>continue</code>.</p>
+<p><code>/opsx:onboard</code> стоит отдельного упоминания: он находит в твоём проекте маленькое безопасное улучшение и проводит через полный цикл с пояснениями на каждом шаге. 15–30 минут, и остаётся настоящий (небольшой) change, который можно оставить или выбросить.</p>
+<p><code>/opsx:bulk-archive</code> пригодится, когда накопилось несколько готовых change: он проверяет каждый, находит конфликты между их дельтами, разрешает их, заглядывая в реальный код, и архивирует в хронологическом порядке.</p>
+<h2>Глобальная конфигурация и телеметрия</h2>
+<pre><code class="language-bash">openspec config list                       # все настройки
+openspec config path                       # где лежит файл
+openspec config edit                       # открыть в $EDITOR
+openspec config set telemetry.enabled false
+</code></pre><p>OpenSpec собирает анонимную статистику: только имена команд и версию, без аргументов, путей, содержимого и персональных данных; в CI выключается автоматически. Отключить можно любым из способов: настройкой выше, <code>export OPENSPEC_TELEMETRY=0</code> или <code>export DO_NOT_TRACK=1</code> (переменные окружения приоритетнее конфига).</p>
+<h2>Полезные мелочи</h2>
+<pre><code class="language-bash">openspec completion install     # автодополнение для bash/zsh/fish/powershell
+openspec feedback &quot;текст&quot;       # создать issue из терминала (нужен gh)
+openspec --version              # версия CLI: первое, что спросят при проблеме
+</code></pre><div class="quiz" data-answer="1">
+<p class="quiz-question"><code>openspec status</code> показывает <code>[-] tasks (blocked by: design)</code>. Что это значит?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Задачи созданы, но в них найдены ошибки, мешающие реализации</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Артефакт tasks нельзя создать, пока не появится design</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Задачи заблокированы вручную и ждут подтверждения от человека</button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden><code>[-]</code> — заблокировано зависимостями схемы. В spec-driven tasks требует и specs, и design: раньше просто не из чего собрать список задач.</p>
+</div><div class="quiz" data-answer="0">
+<p class="quiz-question">Ты выбрал расширенный профиль через <code>openspec config profile</code>, но команды в чате не изменились. Что забыто?</p>
+<ul class="quiz-options">
+<li><button type="button" class="quiz-option" data-index="0">Выполнить <code>openspec update</code> в проекте, чтобы применить выбор</button></li>
+<li><button type="button" class="quiz-option" data-index="1">Перезапустить терминал, чтобы обновилась глобальная конфигурация</button></li>
+<li><button type="button" class="quiz-option" data-index="2">Заново выполнить <code>openspec init</code> с флагом <code>--profile custom</code></button></li>
+</ul>
+<p class="quiz-feedback" hidden></p>
+<p class="quiz-explanation" hidden><code>config profile</code> меняет глобальную настройку, а файлы команд лежат в проекте. Переносит выбор в проект именно <code>openspec update</code> (плюс иногда нужен перезапуск ассистента).</p>
+</div><h2>Практика</h2>
+<ol>
+<li>В своём проекте выполни <code>openspec list</code>, <code>openspec status --change &lt;имя&gt;</code> и <code>openspec validate --all</code>. Прочитай вывод внимательно — это те же данные, которыми оперирует ассистент.</li>
+<li>Включи расширенный профиль (<code>openspec config profile</code>, затем <code>openspec update</code>) и проверь, что в чате появились новые команды.</li>
+<li>Если хочется мягкого повторения всего пройденного на своём коде — запусти <code>/opsx:onboard</code>.</li>
+</ol>
+<h2>Что дальше</h2>
+<p>Инструменты освоены. Следующий урок — как научить OpenSpec твоему проекту: стек, соглашения и русский язык артефактов.</p>
+<div class="recall"><p class="recall-title">Проверь себя по памяти</p><details class="recall-item"><summary>Чем <code>openspec status</code> полезнее <code>openspec list</code>?</summary><div>Показывает состояние артефактов внутри одного change и что писать следующим; list показывает список change целиком.</div></details>
+<details class="recall-item"><summary>Две команды для смены профиля?</summary><div><code>openspec config profile</code> (глобально) и <code>openspec update</code> (применить в проекте).</div></details>
+<details class="recall-item"><summary>Когда <code>/opsx:ff</code>, а когда <code>/opsx:continue</code>?</summary><div>ff — когда объём ясен заранее; continue — когда хочется просматривать каждый артефакт перед следующим.</div></details>
+<details class="recall-item"><summary>Как отключить телеметрию?</summary><div><code>openspec config set telemetry.enabled false</code> либо переменные <code>OPENSPEC_TELEMETRY=0</code> / <code>DO_NOT_TRACK=1</code>.</div></details></div>
+  <aside class="source">
+  <p class="source-label">Первоисточник по теме</p>
+  <p><a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md">OpenSpec Docs — CLI Reference</a></p>
+  <p class="source-note">Читай первоисточник, когда нужна полная картина: курс сжимает его до практики.</p>
+</aside>
+  <aside class="ask">
+    <p><strong>Застрял?</strong> Твой AI-ассистент — преподаватель этого курса. Спроси у него прямо в чате: «объясни ещё раз, чем delta-спека отличается от обычной спеки» или «покажи, как это выглядело бы в моём проекте». Курс отвечает на типовые вопросы, ассистент — на твои.</p>
+  </aside>
+  <p class="done-row"><button type="button" class="done-button" data-lesson="0012-cli-na-kazhdyy-den">Отметить урок пройденным</button></p>
+  <nav class="lesson-nav">
+  <a class="prev" href="0011-finish-verify-sync-archive.html"><span>Назад</span>Финиш: verify, sync, archive</a>
+  <a class="next" href="0013-nastroyka-proekta.html"><span>Дальше</span>Настройка под свой проект</a>
+</nav>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>

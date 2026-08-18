@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Диагностика: симптом → починка — OpenSpec: практический курс</title>
+<meta name="description" content="Слева симптом, справа лечение. Если своего случая не нашёл — Discord OpenSpec.">
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/progress.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body class="page-reference">
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="site-header">
+  <a class="site-title" href="../index.html">OpenSpec: практический курс</a>
+  <nav class="site-nav">
+    <a href="../index.html#lessons">Уроки</a>
+    <a href="../index.html#reference">Справочники</a>
+  </nav>
+</header>
+<main id="main">
+<article class="reference" data-reference="05-diagnostika">
+  <p class="crumbs"><a href="../index.html">Оглавление</a> → Справочник</p>
+  <h1>Диагностика: симптом → починка</h1>
+  <p class="lede">Слева симптом, справа лечение. Если своего случая не нашёл — Discord OpenSpec.</p>
+  <h2>Установка и настройка</h2>
+<table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Причина и починка</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openspec: command not found</code></td>
+<td>Не установлен либо глобальный <code>bin</code> не в <code>PATH</code>. <code>npm install -g @fission-ai/openspec@latest</code>, затем <code>openspec --version</code>. Путь смотреть через <code>npm prefix -g</code> (бинарники в <code>bin/</code>; на Windows — прямо в этой папке)</td>
+</tr>
+<tr>
+<td>«Requires Node.js 20.19.0 or higher»</td>
+<td>Нужен Node 20.19.0+: <code>node --version</code>. Даже при установке через bun запуск идёт на Node</td>
+</tr>
+<tr>
+<td><code>openspec init</code> не настроил инструмент</td>
+<td>Запусти повторно или явно: <code>openspec init --tools claude,cursor</code>. Идентификаторы — в <code>openspec init --help</code></td>
+</tr>
+<tr>
+<td>Обновил пакет, а новых команд нет</td>
+<td>Забыт второй шаг: <code>openspec update</code> внутри проекта. Порядок всегда «сначала пакет, потом update»</td>
+</tr>
+<tr>
+<td>«Legacy files detected in non-interactive mode»</td>
+<td>CI или неинтерактивная оболочка не может спросить. <code>openspec init --force</code></td>
+</tr>
+</tbody></table>
+<h2>Команды не появляются в чате</h2>
+<table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Причина и починка</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Набрал <code>/opsx:propose</code> в терминале — тишина</td>
+<td>Slash-команды идут в чат ассистента, а не в терминал</td>
+</tr>
+<tr>
+<td>В чате нет автодополнения <code>/opsx</code></td>
+<td><code>openspec update</code> в корне проекта, затем перезапуск ассистента</td>
+</tr>
+<tr>
+<td><code>openspec update</code> говорит «всё актуально», команд не прибавилось</td>
+<td>Инструкции пишет установленный CLI. Обнови сам пакет и повтори</td>
+</tr>
+<tr>
+<td><code>/opsx</code> не автодополняется никогда</td>
+<td>У инструментов «только навыки» командных файлов нет: Codex — <code>$openspec-propose</code>, Kimi Code — <code>/skill:openspec-propose</code>, остальные — <code>/openspec-propose</code>. Amazon Q — <code>@opsx-propose</code></td>
+</tr>
+<tr>
+<td>Команды пропали после клонирования репозитория</td>
+<td>Навыки пишутся по проектам: выполни <code>openspec init</code> (или <code>update</code>) в новой папке</td>
+</tr>
+</tbody></table>
+<h2>Работа с change</h2>
+<table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Причина и починка</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>«Change not found»</td>
+<td>Назови change явно: <code>/opsx:apply add-dark-mode</code>. Проверь <code>openspec list</code> и текущую директорию</td>
+</tr>
+<tr>
+<td>«No artifacts ready»</td>
+<td>Всё создано либо заблокировано зависимостями: <code>openspec status --change &lt;имя&gt;</code>. Порядок: proposal → (specs, design) → tasks</td>
+</tr>
+<tr>
+<td>«Schema not found»</td>
+<td><code>openspec schemas</code> — посмотреть доступные; <code>openspec schema which &lt;имя&gt;</code> — откуда резолвится</td>
+</tr>
+<tr>
+<td><code>MODIFIED &quot;...&quot; omits scenario(s)...</code></td>
+<td><code>MODIFIED</code> заменяет требование целиком: перенеси все уцелевшие сценарии из <code>openspec/specs/&lt;домен&gt;/spec.md</code> в дельту</td>
+</tr>
+<tr>
+<td>Валидация ругается на change без дельт</td>
+<td>Если это осознанный рефакторинг — <code>skip_specs: true</code> в <code>.openspec.yaml</code>. Иначе напиши дельту</td>
+</tr>
+<tr>
+<td>Архивация предупреждает о незакрытых задачах</td>
+<td>Предупреждение, а не блокировка. Осознанно — продолжай; иначе доделай задачи</td>
+</tr>
+<tr>
+<td>Архивация не удаляет спеку пустого домена</td>
+<td>Нужно явное разрешение: <code>retire_capabilities: true</code> в <code>.openspec.yaml</code> этого change</td>
+</tr>
+<tr>
+<td>«User force closed the prompt with 0 null»</td>
+<td>Некому отвечать на подтверждения (агент, CI, закрытый stdin). <code>openspec archive &lt;имя&gt; --yes</code>, сохранив прочие флаги</td>
+</tr>
+</tbody></table>
+<h2>Качество генерации</h2>
+<table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Причина и починка</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Артефакты игнорируют стек и соглашения</td>
+<td>Заполни <code>context</code> в <code>openspec/config.yaml</code> — он подмешивается в каждый запрос</td>
+</tr>
+<tr>
+<td>Спеки в неправильном формате</td>
+<td>Добавь <code>rules.specs</code> в конфиг, например «Use Given/When/Then format»</td>
+</tr>
+<tr>
+<td>Артефакты получаются поверхностными</td>
+<td>Подробнее описывай задачу при <code>propose</code>; используй <code>/opsx:continue</code> вместо <code>/opsx:ff</code>, чтобы просматривать по одному</td>
+</tr>
+<tr>
+<td>Ассистент строит не то</td>
+<td>Начинай с <code>/opsx:explore</code>, а в запросе называй границу: что трогать <strong>нельзя</strong></td>
+</tr>
+<tr>
+<td>Артефакты не на русском</td>
+<td>Задай язык в <code>context</code> и явно исключи структурные заголовки и ключевые слова</td>
+</tr>
+</tbody></table>
+<h2>Конфигурация</h2>
+<table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Причина и починка</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>config.yaml</code> не применяется</td>
+<td>Имя файла должно быть <code>config.yaml</code>, не <code>.yml</code>; проверь валидность YAML; перезапуск не требуется</td>
+</tr>
+<tr>
+<td>«Unknown artifact ID in rules: X»</td>
+<td>Ключ не совпадает с артефактом схемы. Для <code>spec-driven</code>: <code>proposal</code>, <code>specs</code>, <code>design</code>, <code>tasks</code>. Проверить: <code>openspec schemas --json</code></td>
+</tr>
+<tr>
+<td>«Context too large»</td>
+<td>Лимит 50 КБ: контекст идёт в каждый запрос. Сократи, длинное вынеси в документы и сошлись на них</td>
+</tr>
+<tr>
+<td>Старый <code>project.md</code> не мигрировал</td>
+<td>Так и задумано: перенеси полезное в <code>context</code> конфига руками, затем удали файл</td>
+</tr>
+</tbody></table>
+<h2>Что приложить к вопросу</h2>
+<pre><code class="language-bash">openspec --version
+node --version
+</code></pre><p>Плюс название AI-инструмента, точная команда и её вывод.</p>
+<ul>
+<li><strong>Discord:</strong> <a href="https://discord.gg/YctCnvvshC">discord.gg/YctCnvvshC</a></li>
+<li><strong>Issues:</strong> <a href="https://github.com/Fission-AI/OpenSpec/issues">github.com/Fission-AI/OpenSpec/issues</a></li>
+<li><strong>Из терминала:</strong> <code>openspec feedback &quot;что случилось&quot;</code></li>
+</ul>
+
+  <p class="print-hint">Эта страница рассчитана на печать: Ctrl/Cmd + P — и она ложится на лист без лишнего.</p>
+</article>
+</main>
+<footer class="site-footer">
+  <p>Курс построен по документации <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> (версия CLI 1.9.0). Материалы курса — MIT.</p>
+</footer>
+</body>
+</html>
